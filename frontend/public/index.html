@@ -1768,6 +1768,30 @@
                     }
                 });
             }
+
+            // Mapa corporal form
+            const mapaForm = document.getElementById('lesion-form');
+            if (mapaForm) {
+                mapaForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const tipo = document.getElementById('tipo-lesion').value;
+                    const descripcion = document.getElementById('descripcion-lesion').value.trim();
+                    
+                    if (!tipo || !zonaSeleccionada) {
+                        showAlert('Por favor selecciona el tipo de lesión', 'warning');
+                        return;
+                    }
+                    
+                    const formData = {
+                        tipo: tipo,
+                        zona_corporal: zonaSeleccionada,
+                        descripcion: descripcion || undefined
+                    };
+                    
+                    await registrarLesion(formData);
+                });
+            }
             
             // Radio button styling
             const radioButtons = document.querySelectorAll('input[type="radio"]');
