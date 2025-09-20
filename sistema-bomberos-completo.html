@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚑 Sistema Primera Intervención - Bomberos</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #dc3545;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
+
+        .medical-header {
+            background: linear-gradient(135deg, var(--primary-color), #bb2d3b);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .module-card {
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .module-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .module-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .module-icon.blue { background: linear-gradient(135deg, #0d6efd, #0b5ed7); }
+        .module-icon.red { background: linear-gradient(135deg, #dc3545, #bb2d3b); }
+        .module-icon.green { background: linear-gradient(135deg, #198754, #146c43); }
+        .module-icon.yellow { background: linear-gradient(135deg, #ffc107, #ffb700); }
+        .module-icon.purple { background: linear-gradient(135deg, #6f42c1, #5a32a3); }
+        .module-icon.gray { background: linear-gradient(135deg, #6c757d, #5a6268); }
+
+        .btn-emergency {
+            background: linear-gradient(135deg, var(--primary-color), #bb2d3b);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-emergency:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3);
+            color: white;
+        }
+
+        .completed-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--success-color);
+            color: white;
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+
+        .medical-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .vitals-input {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: #f8f9fa;
+        }
+
+        .evaluation-info {
+            background: linear-gradient(135deg, #fff5f5, #fef2f2);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .back-btn {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            color: #bb2d3b;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .alert-medical {
+            border-left: 4px solid;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .alert-medical.success {
+            background-color: #d1edff;
+            border-color: #198754;
+            color: #0a5d2b;
+        }
+
+        .alert-medical.warning {
+            background-color: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+
+        .alert-medical.danger {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .body-part {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .body-part:hover {
+            fill: #ffc107 !important;
+            opacity: 0.8;
+        }
+
+        .body-part.injured {
+            fill: #dc3545 !important;
+        }
+
+        .body-part.selected {
+            fill: #ffc107 !important;
+        }
+
+        @media (max-width: 768px) {
+            .medical-header {
+                padding: 1rem 0;
+            }
+            
+            .module-card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="medical-header">
+        <div class="container">
+            <div class="text-center">
+                <h1 class="display-4 fw-bold mb-2">🚑 Primera Intervención</h1>
+                <p class="lead mb-0">Sistema de Evaluación Médica de Emergencia - Bomberos</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard View -->
+        <div id="dashboard-view">
+            <!-- Create New Evaluation Button -->
+            <div class="text-center mb-4" id="new-evaluation-section">
+                <button class="btn btn-emergency btn-lg" onclick="createNewEvaluation()">
+                    <i class="fas fa-plus me-2"></i>Nueva Evaluación
+                </button>
+                <p class="text-muted mt-2">Inicia una nueva evaluación médica de emergencia</p>
+            </div>
+
+            <!-- Current Evaluation Info -->
+            <div id="current-evaluation-info" class="hidden">
+                <div class="evaluation-info">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-1">📋 Evaluación Activa</h5>
+                            <p class="mb-0" id="evaluation-details">
+                                <span id="patient-name">Paciente sin identificar</span> - 
+                                Creada: <span id="creation-time"></span>
+                            </p>
+                        </div>
+                        <button class="btn btn-outline-danger" onclick="createNewEvaluation()">
+                            Nueva Evaluación
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modules Grid -->
+            <div class="row g-4" id="modules-grid">
+                <!-- Datos del Paciente -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('datos-paciente')">
+                        <div class="card-body text-center">
+                            <div class="module-icon blue mx-auto">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Datos del Paciente</h5>
+                            <p class="card-text text-muted">Nombre, sexo, edad</p>
+                            <div class="completed-badge hidden" id="completed-datos-paciente">
+                                <i class="fas fa-check"></i> ✓
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signos Vitales -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('signos-vitales')">
+                        <div class="card-body text-center">
+                            <div class="module-icon red mx-auto">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Signos Vitales</h5>
+                            <p class="card-text text-muted">Presión, saturación, glucosa</p>
+                            <div class="completed-badge hidden" id="completed-signos-vitales">
+                                <i class="fas fa-check"></i> ✓
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado Clínico -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('estado-clinico')">
+                        <div class="card-body text-center">
+                            <div class="module-icon yellow mx-auto">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Estado Clínico</h5>
+                            <p class="card-text text-muted">Consciencia, dolencias</p>
+                            <div class="completed-badge hidden" id="completed-estado-clinico">
+                                <i class="fas fa-check"></i> ✓
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historial Médico -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('historial-medico')">
+                        <div class="card-body text-center">
+                            <div class="module-icon purple mx-auto">
+                                <i class="fas fa-file-medical"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Historial Médico</h5>
+                            <p class="card-text text-muted">Medicamentos, alergias</p>
+                            <div class="completed-badge hidden" id="completed-historial-medico">
+                                <i class="fas fa-check"></i> ✓
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mapa Corporal -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('mapa-corporal')">
+                        <div class="card-body text-center">
+                            <div class="module-icon green mx-auto">
+                                <i class="fas fa-user-injured"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Mapa Corporal</h5>
+                            <p class="card-text text-muted">Lesiones y traumatismos</p>
+                            <div class="completed-badge hidden" id="completed-mapa-corporal">
+                                <i class="fas fa-check"></i> ✓
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumen Final -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('resumen')">
+                        <div class="card-body text-center">
+                            <div class="module-icon gray mx-auto">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Resumen Final</h5>
+                            <p class="card-text text-muted">Reporte completo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Card -->
+            <div class="card mt-5" id="instructions-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-4">¿Cómo usar el sistema?</h5>
+                    <div class="row">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-primary mb-2">
+                                <i class="fas fa-plus-circle fa-3x"></i>
+                            </div>
+                            <p><strong>1. Nueva Evaluación</strong><br>Haz clic para comenzar una nueva evaluación</p>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-success mb-2">
+                                <i class="fas fa-mouse-pointer fa-3x"></i>
+                            </div>
+                            <p><strong>2. Módulos Flexibles</strong><br>Puedes usar cualquier módulo en cualquier orden</p>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-warning mb-2">
+                                <i class="fas fa-save fa-3x"></i>
+                            </div>
+                            <p><strong>3. Guardado Local</strong><br>Los datos se guardan en tu dispositivo</p>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-info mb-2">
+                                <i class="fas fa-hospital fa-3x"></i>
+                            </div>
+                            <p><strong>4. Reporte Final</strong><br>Genera reporte para el centro de salud</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Datos del Paciente View -->
+        <div id="datos-paciente-view" class="hidden">
+            <a href="#" class="back-btn" onclick="showDashboard()">&larr; Volver al Dashboard</a>
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="module-icon blue me-3" style="width: 50px; height: 50px;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">Datos del Paciente</h4>
+                            <p class="mb-0 opacity-75">Información básica de identificación</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form id="datos-paciente-form">
+                        <div class="mb-4">
+                            <label class="medical-label">Nombre completo *</label>
+                            <input type="text" class="form-control" id="nombre" placeholder="Ingrese el nombre del paciente" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="medical-label">Sexo *</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="sexo" value="masculino" id="sexo-masculino" required>
+                                        <label class="form-check-label w-100 text-center p-3 border rounded" for="sexo-masculino">
+                                            <i class="fas fa-mars me-2 text-primary"></i>Masculino
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="sexo" value="femenino" id="sexo-femenino" required>
+                                        <label class="form-check-label w-100 text-center p-3 border rounded" for="sexo-femenino">
+                                            <i class="fas fa-venus me-2 text-danger"></i>Femenino
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="medical-label">Edad *</label>
+                            <input type="number" class="form-control" id="edad" min="0" max="120" placeholder="Edad en años" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-emergency btn-lg w-100">
+                            <i class="fas fa-save me-2"></i>Guardar Datos del Paciente
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signos Vitales View -->
+        <div id="signos-vitales-view" class="hidden">
+            <a href="#" class="back-btn" onclick="showDashboard()">&larr; Volver al Dashboard</a>
+            
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="module-icon red me-3" style="width: 50px; height: 50px;">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">Signos Vitales</h4>
+                            <p class="mb-0 opacity-75">Mediciones críticas del paciente</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form id="signos-vitales-form">
+                        <div class="row g-4">
+                            <!-- Presión Arterial -->
+                            <div class="col-md-6">
+                                <div class="card border-danger">
+                                    <div class="card-body text-center">
+                                        <h6><i class="fas fa-heart text-danger me-2"></i>Presión Arterial</h6>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <input type="number" class="form-control vitals-input text-danger" id="presion-sistolica" 
+                                                       min="60" max="250" placeholder="120" onchange="evaluateVitals()">
+                                                <small class="text-muted">Sistólica (mmHg)</small>
+                                            </div>
+                                            <div class="col-6">
+                                                <input type="number" class="form-control vitals-input text-danger" id="presion-diastolica" 
+                                                       min="40" max="150" placeholder="80" onchange="evaluateVitals()">
+                                                <small class="text-muted">Diastólica (mmHg)</small>
+                                            </div>
+                                        </div>
+                                        <div id="presion-alert" class="mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Saturación -->
+                            <div class="col-md-6">
+                                <div class="card border-info">
+                                    <div class="card-body text-center">
+                                        <h6><i class="fas fa-lungs text-info me-2"></i>Saturación O2</h6>
+                                        <div class="vitals-input text-info border-0 bg-transparent fs-1 fw-bold" id="saturacion-display">98%</div>
+                                        <input type="range" class="form-range" id="saturacion-range" 
+                                               min="70" max="100" value="98" 
+                                               oninput="updateSaturacion(this.value)">
+                                        <small class="text-muted">SpO2</small>
+                                        <div id="saturacion-alert" class="mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Glucosa -->
+                            <div class="col-md-6">
+                                <div class="card border-warning">
+                                    <div class="card-body text-center">
+                                        <h6><i class="fas fa-tint text-warning me-2"></i>Glucosa</h6>
+                                        <input type="number" class="form-control vitals-input text-warning" id="glucosa" 
+                                               min="30" max="600" placeholder="100" onchange="evaluateVitals()">
+                                        <small class="text-muted">mg/dL</small>
+                                        <div id="glucosa-alert" class="mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Temperatura -->
+                            <div class="col-md-6">
+                                <div class="card border-success">
+                                    <div class="card-body text-center">
+                                        <h6><i class="fas fa-thermometer-half text-success me-2"></i>Temperatura</h6>
+                                        <input type="number" class="form-control vitals-input text-success" id="temperatura" 
+                                               min="30" max="45" step="0.1" placeholder="36.5" onchange="evaluateVitals()">
+                                        <small class="text-muted">°C</small>
+                                        <div id="temperatura-alert" class="mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-emergency btn-lg w-100 mt-4">
+                            <i class="fas fa-save me-2"></i>Guardar Signos Vitales
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estado Clínico View -->
+        <div id="estado-clinico-view" class="hidden">
+            <a href="#" class="back-btn" onclick="showDashboard()">&larr; Volver al Dashboard</a>
+            
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <div class="d-flex align-items-center">
+                        <div class="module-icon yellow me-3" style="width: 50px; height: 50px;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">Estado Clínico</h4>
+                            <p class="mb-0 opacity-75">Consciencia y síntomas principales</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form id="estado-clinico-form">
+                        <div class="mb-4">
+                            <label class="medical-label">Estado de Consciencia *</label>
+                            <div class="row g-3">
+                                <div class="col-6 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="consciencia" value="consciente" id="consciente" required>
+                                        <label class="form-check-label w-100 text-center p-3 border rounded" for="consciente">
+                                            <i class="fas fa-smile text-success fa-2x d-block mb-2"></i>
+                                            <strong>Consciente</strong>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="consciencia" value="somnoliento" id="somnoliento" required>
+                                        <label class="form-check-label w-100 text-center p-3 border rounded" for="somnoliento">
+                                            <i class="fas fa-meh text-warning fa-2x d-block mb-2"></i>
+                                            <strong>Somnoliento</strong>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="consciencia" value="confuso" id="confuso" required>
+                                        <label class="form-check-label w-100 text-center p-3 border rounded" for="confuso">
+                                            <i class="fas fa-dizzy text-orange fa-2x d-block mb-2"></i>
+                                            <strong>Confuso</strong>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="consciencia" value="inconsciente" id="inconsciente" required>
+                                        <label class="form-check-label w-100 text-center p-3 border rounded" for="inconsciente">
+                                            <i class="fas fa-frown text-danger fa-2x d-block mb-2"></i>
+                                            <strong>Inconsciente</strong>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="medical-label">Síntomas principales (selecciona los que apliquen)</label>
+                            <div class="row g-2">
+                                <div class="col-6 col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="dolor_pecho" id="dolor_pecho">
+                                        <label class="form-check-label" for="dolor_pecho">Dolor en el pecho</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="dificultad_respirar" id="dificultad_respirar">
+                                        <label class="form-check-label" for="dificultad_respirar">Dificultad respiratoria</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="dolor_cabeza" id="dolor_cabeza">
+                                        <label class="form-check-label" for="dolor_cabeza">Dolor de cabeza</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="nauseas" id="nauseas">
+                                        <label class="form-check-label" for="nauseas">Náuseas/Vómitos</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="mareos" id="mareos">
+                                        <label class="form-check-label" for="mareos">Mareos</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="dolor_abdominal" id="dolor_abdominal">
+                                        <label class="form-check-label" for="dolor_abdominal">Dolor abdominal</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="medical-label">Observaciones adicionales</label>
+                            <textarea class="form-control" id="observaciones" rows="4" 
+                                      placeholder="Describe cualquier observación importante sobre el estado del paciente..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-emergency btn-lg w-100">
+                            <i class="fas fa-save me-2"></i>Guardar Estado Clínico
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial Médico View -->
+        <div id="historial-medico-view" class="hidden">
+            <a href="#" class="back-btn" onclick="showDashboard()">&larr; Volver al Dashboard</a>
+            
+            <div class="card">
+                <div class="card-header text-white" style="background: #6f42c1;">
+                    <div class="d-flex align-items-center">
+                        <div class="module-icon purple me-3" style="width: 50px; height: 50px;">
+                            <i class="fas fa-file-medical"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">Historial Médico</h4>
+                            <p class="mb-0 opacity-75">Antecedentes y medicamentos del paciente</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form id="historial-medico-form">
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-heartbeat fa-3x text-danger mb-3"></i>
+                                        <h6>¿Es Hipertenso?</h6>
+                                        <div class="btn-group w-100" role="group">
+                                            <input type="radio" class="btn-check" name="hipertenso" value="si" id="hipertenso-si">
+                                            <label class="btn btn-outline-success" for="hipertenso-si">Sí</label>
+                                            <input type="radio" class="btn-check" name="hipertenso" value="no" id="hipertenso-no">
+                                            <label class="btn btn-outline-danger" for="hipertenso-no">No</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-tint fa-3x text-primary mb-3"></i>
+                                        <h6>¿Es Diabético?</h6>
+                                        <div class="btn-group w-100" role="group">
+                                            <input type="radio" class="btn-check" name="diabetico" value="si" id="diabetico-si">
+                                            <label class="btn btn-outline-success" for="diabetico-si">Sí</label>
+                                            <input type="radio" class="btn-check" name="diabetico" value="no" id="diabetico-no">
+                                            <label class="btn btn-outline-danger" for="diabetico-no">No</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="medical-label">Medicamentos que toma actualmente</label>
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control" id="nuevo-medicamento" 
+                                       placeholder="Ejemplo: Enalapril 10mg, Metformina 500mg...">
+                                <button class="btn btn-outline-primary" type="button" onclick="agregarMedicamento()">
+                                    <i class="fas fa-plus"></i> Agregar
+                                </button>
+                            </div>
+                            <div id="lista-medicamentos" class="mt-2"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="medical-label">Alergias conocidas</label>
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control" id="nueva-alergia" 
+                                       placeholder="Ejemplo: Penicilina, Mariscos, Polen...">
+                                <button class="btn btn-outline-warning" type="button" onclick="agregarAlergia()">
+                                    <i class="fas fa-plus"></i> Agregar
+                                </button>
+                            </div>
+                            <div id="lista-alergias" class="mt-2"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-emergency btn-lg w-100">
+                            <i class="fas fa-save me-2"></i>Guardar Historial Médico
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mapa Corporal View -->
+        <div id="mapa-corporal-view" class="hidden">
+            <a href="#" class="back-btn" onclick="showDashboard()">&larr; Volver al Dashboard</a>
+            
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="module-icon green me-3" style="width: 50px; height: 50px;">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">Mapa Corporal</h4>
+                            <p class="mb-0 opacity-75">Localización de lesiones y traumatismos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-center mb-3">Haz clic en las zonas afectadas</h6>
+                            <div class="text-center">
+                                <svg width="200" height="400" viewBox="0 0 200 400" style="border: 2px solid #ddd; border-radius: 8px; background: #f8f9fa;">
+                                    <!-- Cabeza -->
+                                    <ellipse cx="100" cy="50" rx="30" ry="35" fill="#e9ecef" stroke="#6c757d" stroke-width="2" 
+                                             class="body-part" data-part="cabeza" onclick="selectBodyPart('cabeza')"/>
+                                    <text x="100" y="55" text-anchor="middle" font-size="10" fill="#495057">Cabeza</text>
+                                    
+                                    <!-- Cuello -->
+                                    <rect x="85" y="80" width="30" height="20" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="5"
+                                          class="body-part" data-part="cuello" onclick="selectBodyPart('cuello')"/>
+                                    
+                                    <!-- Tórax -->
+                                    <rect x="75" y="100" width="50" height="80" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="10"
+                                          class="body-part" data-part="torax" onclick="selectBodyPart('torax')"/>
+                                    <text x="100" y="145" text-anchor="middle" font-size="10" fill="#495057">Tórax</text>
+                                    
+                                    <!-- Brazos -->
+                                    <rect x="40" y="110" width="35" height="70" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="10"
+                                          class="body-part" data-part="brazo_izquierdo" onclick="selectBodyPart('brazo_izquierdo')"/>
+                                    <text x="57" y="150" text-anchor="middle" font-size="8" fill="#495057" transform="rotate(-90 57 150)">Brazo Izq</text>
+                                    
+                                    <rect x="125" y="110" width="35" height="70" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="10"
+                                          class="body-part" data-part="brazo_derecho" onclick="selectBodyPart('brazo_derecho')"/>
+                                    <text x="142" y="150" text-anchor="middle" font-size="8" fill="#495057" transform="rotate(90 142 150)">Brazo Der</text>
+                                    
+                                    <!-- Abdomen -->
+                                    <rect x="80" y="180" width="40" height="60" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="5"
+                                          class="body-part" data-part="abdomen" onclick="selectBodyPart('abdomen')"/>
+                                    <text x="100" y="215" text-anchor="middle" font-size="10" fill="#495057">Abdomen</text>
+                                    
+                                    <!-- Pelvis -->
+                                    <rect x="80" y="240" width="40" height="40" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="5"
+                                          class="body-part" data-part="pelvis" onclick="selectBodyPart('pelvis')"/>
+                                    
+                                    <!-- Piernas -->
+                                    <rect x="70" y="280" width="25" height="80" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="5"
+                                          class="body-part" data-part="pierna_izquierda" onclick="selectBodyPart('pierna_izquierda')"/>
+                                    <text x="82" y="325" text-anchor="middle" font-size="8" fill="#495057" transform="rotate(-90 82 325)">Pierna Izq</text>
+                                    
+                                    <rect x="105" y="280" width="25" height="80" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="5"
+                                          class="body-part" data-part="pierna_derecha" onclick="selectBodyPart('pierna_derecha')"/>
+                                    <text x="117" y="325" text-anchor="middle" font-size="8" fill="#495057" transform="rotate(90 117 325)">Pierna Der</text>
+                                    
+                                    <!-- Pies -->
+                                    <rect x="65" y="360" width="35" height="20" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="10"
+                                          class="body-part" data-part="pie_izquierdo" onclick="selectBodyPart('pie_izquierdo')"/>
+                                    
+                                    <rect x="100" y="360" width="35" height="20" fill="#e9ecef" stroke="#6c757d" stroke-width="2" rx="10"
+                                          class="body-part" data-part="pie_derecho" onclick="selectBodyPart('pie_derecho')"/>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div id="lesion-form" class="hidden">
+                                <div class="card border-warning">
+                                    <div class="card-header bg-warning text-dark">
+                                        <h6 class="mb-0">Registrar lesión en: <span id="zona-seleccionada" class="fw-bold"></span></h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="form-lesion">
+                                            <div class="mb-3">
+                                                <label class="medical-label">Tipo de lesión *</label>
+                                                <select class="form-select" id="tipo-lesion" required>
+                                                    <option value="">Seleccionar tipo...</option>
+                                                    <option value="fractura">🦴 Fractura</option>
+                                                    <option value="herida">🩸 Herida</option>
+                                                    <option value="quemadura">🔥 Quemadura</option>
+                                                    <option value="contusion">🤕 Contusión</option>
+                                                    <option value="dolor">😣 Dolor</option>
+                                                    <option value="inflamacion">🔴 Inflamación</option>
+                                                </select>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label class="medical-label">Descripción detallada</label>
+                                                <textarea class="form-control" id="descripcion-lesion" rows="3" 
+                                                          placeholder="Describe la lesión, gravedad, características visibles..."></textarea>
+                                            </div>
+                                            
+                                            <button type="submit" class="btn btn-success w-100">
+                                                <i class="fas fa-plus me-2"></i>Registrar Lesión
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="instruccion-mapa" class="text-center text-muted">
+                                <i class="fas fa-hand-pointer fa-3x mb-3 text-primary"></i>
+                                <h6>Selecciona las partes del cuerpo afectadas</h6>
+                                <p class="small">Haz clic en cualquier zona del cuerpo para registrar una lesión o traumatismo</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6><i class="fas fa-list me-2"></i>Lesiones registradas:</h6>
+                        <div id="lista-lesiones" class="row g-2">
+                            <div class="col-12 text-muted text-center">
+                                <p>No se han registrado lesiones aún.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen Final View -->
+        <div id="resumen-view" class="hidden">
+            <a href="#" class="back-btn" onclick="showDashboard()">&larr; Volver al Dashboard</a>
+            
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="module-icon gray me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0">Resumen Final</h4>
+                                <p class="mb-0 opacity-75">Reporte completo para centro de salud</p>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-outline-light me-2" onclick="printReport()">
+                                <i class="fas fa-print me-2"></i>Imprimir
+                            </button>
+                            <button class="btn btn-light" onclick="shareReport()">
+                                <i class="fas fa-share me-2"></i>Compartir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="reporte-contenido">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-file-alt fa-3x mb-3"></i>
+                            <p>El reporte se generará automáticamente con los datos ingresados.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 11">
+            <div id="liveToast" class="toast hide" role="alert">
+                <div class="toast-header">
+                    <i class="fas fa-check-circle text-success me-2"></i>
+                    <strong class="me-auto">Sistema Médico</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body" id="toast-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Variables globales
+        let currentEvaluation = null;
+        let medicamentos = [];
+        let alergias = [];
+        let zonaSeleccionada = null;
+
+        const nombresZonas = {
+            'cabeza': 'Cabeza',
+            'cuello': 'Cuello',
+            'torax': 'Tórax',
+            'brazo_izquierdo': 'Brazo Izquierdo',
+            'brazo_derecho': 'Brazo Derecho',
+            'abdomen': 'Abdomen',
+            'pelvis': 'Pelvis',
+            'pierna_izquierda': 'Pierna Izquierda',
+            'pierna_derecha': 'Pierna Derecha',
+            'pie_izquierdo': 'Pie Izquierdo',
+            'pie_derecho': 'Pie Derecho'
+        };
+
+        // Funciones de utilidad
+        function showToast(message, type = 'success') {
+            const toastEl = document.getElementById('liveToast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = toastEl.querySelector('.toast-header i');
+            
+            toastMessage.textContent = message;
+            
+            // Cambiar icono según tipo
+            if (type === 'success') {
+                toastIcon.className = 'fas fa-check-circle text-success me-2';
+            } else if (type === 'error') {
+                toastIcon.className = 'fas fa-exclamation-triangle text-danger me-2';
+            } else {
+                toastIcon.className = 'fas fa-info-circle text-info me-2';
+            }
+            
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+
+        // Funciones principales
+        function createNewEvaluation() {
+            currentEvaluation = {
+                id: 'eval_' + Date.now(),
+                datosPaciente: null,
+                signosVitales: null,
+                estadoClinico: null,
+                historialMedico: null,
+                lesiones: [],
+                fechaCreacion: new Date().toISOString()
+            };
+            
+            // Limpiar datos temporales
+            medicamentos = [];
+            alergias = [];
+            
+            updateDashboard();
+            showToast('Nueva evaluación creada correctamente');
+        }
+
+        function updateDashboard() {
+            if (currentEvaluation) {
+                document.getElementById('new-evaluation-section').classList.add('hidden');
+                document.getElementById('current-evaluation-info').classList.remove('hidden');
+                document.getElementById('instructions-card').classList.add('hidden');
+                
+                document.getElementById('patient-name').textContent = 
+                    currentEvaluation.datosPaciente?.nombre || 'Paciente sin identificar';
+                document.getElementById('creation-time').textContent = 
+                    new Date(currentEvaluation.fechaCreacion).toLocaleTimeString();
+                
+                updateCompletionBadges();
+                
+                // Habilitar módulos
+                document.querySelectorAll('.module-card').forEach(card => {
+                    card.classList.remove('disabled');
+                });
+            } else {
+                document.getElementById('new-evaluation-section').classList.remove('hidden');
+                document.getElementById('current-evaluation-info').classList.add('hidden');
+                document.getElementById('instructions-card').classList.remove('hidden');
+                
+                // Deshabilitar módulos
+                document.querySelectorAll('.module-card').forEach(card => {
+                    card.classList.add('disabled');
+                });
+            }
+        }
+
+        function updateCompletionBadges() {
+            if (!currentEvaluation) return;
+            
+            document.getElementById('completed-datos-paciente').classList.toggle('hidden', !currentEvaluation.datosPaciente);
+            document.getElementById('completed-signos-vitales').classList.toggle('hidden', !currentEvaluation.signosVitales);
+            document.getElementById('completed-estado-clinico').classList.toggle('hidden', !currentEvaluation.estadoClinico);
+            document.getElementById('completed-historial-medico').classList.toggle('hidden', !currentEvaluation.historialMedico);
+            document.getElementById('completed-mapa-corporal').classList.toggle('hidden', currentEvaluation.lesiones.length === 0);
+        }
+
+        function showModule(moduleId) {
+            if (!currentEvaluation) {
+                showToast('Primero debes crear una nueva evaluación', 'error');
+                return;
+            }
+            
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById(`${moduleId}-view`).classList.remove('hidden');
+            
+            loadModuleData(moduleId);
+        }
+
+        function showDashboard() {
+            document.querySelectorAll('[id$="-view"]').forEach(view => {
+                if (view.id !== 'dashboard-view') {
+                    view.classList.add('hidden');
+                }
+            });
+            document.getElementById('dashboard-view').classList.remove('hidden');
+        }
+
+        function loadModuleData(moduleId) {
+            if (!currentEvaluation) return;
+            
+            switch (moduleId) {
+                case 'datos-paciente':
+                    if (currentEvaluation.datosPaciente) {
+                        document.getElementById('nombre').value = currentEvaluation.datosPaciente.nombre || '';
+                        document.getElementById('edad').value = currentEvaluation.datosPaciente.edad || '';
+                        const sexoRadio = document.querySelector(`input[name="sexo"][value="${currentEvaluation.datosPaciente.sexo}"]`);
+                        if (sexoRadio) sexoRadio.checked = true;
+                    }
+                    break;
+                    
+                case 'signos-vitales':
+                    if (currentEvaluation.signosVitales) {
+                        const sv = currentEvaluation.signosVitales;
+                        if (sv.sistolica) document.getElementById('presion-sistolica').value = sv.sistolica;
+                        if (sv.diastolica) document.getElementById('presion-diastolica').value = sv.diastolica;
+                        if (sv.saturacion) {
+                            document.getElementById('saturacion-range').value = sv.saturacion;
+                            updateSaturacion(sv.saturacion);
+                        }
+                        if (sv.glucosa) document.getElementById('glucosa').value = sv.glucosa;
+                        if (sv.temperatura) document.getElementById('temperatura').value = sv.temperatura;
+                        evaluateVitals();
+                    }
+                    break;
+                    
+                case 'estado-clinico':
+                    if (currentEvaluation.estadoClinico) {
+                        const ec = currentEvaluation.estadoClinico;
+                        const conscienciaRadio = document.querySelector(`input[name="consciencia"][value="${ec.consciencia}"]`);
+                        if (conscienciaRadio) conscienciaRadio.checked = true;
+                        
+                        ec.sintomas.forEach(sintoma => {
+                            const checkbox = document.getElementById(sintoma);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        
+                        if (ec.observaciones) {
+                            document.getElementById('observaciones').value = ec.observaciones;
+                        }
+                    }
+                    break;
+                    
+                case 'historial-medico':
+                    if (currentEvaluation.historialMedico) {
+                        const hm = currentEvaluation.historialMedico;
+                        if (hm.hipertenso) {
+                            const hipertensoRadio = document.querySelector(`input[name="hipertenso"][value="${hm.hipertenso}"]`);
+                            if (hipertensoRadio) hipertensoRadio.checked = true;
+                        }
+                        if (hm.diabetico) {
+                            const diabeticoRadio = document.querySelector(`input[name="diabetico"][value="${hm.diabetico}"]`);
+                            if (diabeticoRadio) diabeticoRadio.checked = true;
+                        }
+                        medicamentos = [...hm.medicamentos];
+                        alergias = [...hm.alergias];
+                        updateMedicamentosList();
+                        updateAlergiasList();
+                    }
+                    break;
+                    
+                case 'mapa-corporal':
+                    updateLesionesList();
+                    // Resaltar partes lesionadas
+                    currentEvaluation.lesiones.forEach(lesion => {
+                        const part = document.querySelector(`[data-part="${lesion.zona}"]`);
+                        if (part) {
+                            part.classList.add('injured');
+                        }
+                    });
+                    break;
+                    
+                case 'resumen':
+                    generateReport();
+                    break;
+            }
+        }
+
+        // Funciones de signos vitales
+        function updateSaturacion(value) {
+            document.getElementById('saturacion-display').textContent = value + '%';
+            
+            const alertDiv = document.getElementById('saturacion-alert');
+            if (value < 90) {
+                alertDiv.innerHTML = '<div class="alert-medical danger"><i class="fas fa-exclamation-triangle me-2"></i><strong>CRÍTICO:</strong> Saturación muy baja - Requiere oxígeno</div>';
+            } else if (value < 95) {
+                alertDiv.innerHTML = '<div class="alert-medical warning"><i class="fas fa-exclamation-triangle me-2"></i><strong>ALERTA:</strong> Saturación baja</div>';
+            } else {
+                alertDiv.innerHTML = '<div class="alert-medical success"><i class="fas fa-check me-2"></i>Saturación normal</div>';
+            }
+        }
+
+        function evaluateVitals() {
+            // Evaluar presión arterial
+            const sistolica = parseInt(document.getElementById('presion-sistolica').value);
+            const diastolica = parseInt(document.getElementById('presion-diastolica').value);
+            
+            if (sistolica && diastolica) {
+                const presionAlert = document.getElementById('presion-alert');
+                if (sistolica > 140 || diastolica > 90) {
+                    presionAlert.innerHTML = '<div class="alert-medical warning"><strong>ALERTA:</strong> Presión arterial alta</div>';
+                } else if (sistolica < 90 || diastolica < 60) {
+                    presionAlert.innerHTML = '<div class="alert-medical warning"><strong>ALERTA:</strong> Presión arterial baja</div>';
+                } else {
+                    presionAlert.innerHTML = '<div class="alert-medical success">Presión arterial normal</div>';
+                }
+            }
+            
+            // Evaluar glucosa
+            const glucosa = parseInt(document.getElementById('glucosa').value);
+            if (glucosa) {
+                const glucosaAlert = document.getElementById('glucosa-alert');
+                if (glucosa < 70) {
+                    glucosaAlert.innerHTML = '<div class="alert-medical danger"><strong>HIPOGLUCEMIA:</strong> Administrar glucosa</div>';
+                } else if (glucosa > 200) {
+                    glucosaAlert.innerHTML = '<div class="alert-medical warning"><strong>HIPERGLUCEMIA:</strong> Posible crisis diabética</div>';
+                } else {
+                    glucosaAlert.innerHTML = '<div class="alert-medical success">Glucosa normal</div>';
+                }
+            }
+            
+            // Evaluar temperatura
+            const temperatura = parseFloat(document.getElementById('temperatura').value);
+            if (temperatura) {
+                const tempAlert = document.getElementById('temperatura-alert');
+                if (temperatura < 35) {
+                    tempAlert.innerHTML = '<div class="alert-medical danger"><strong>HIPOTERMIA:</strong> Temperatura muy baja</div>';
+                } else if (temperatura > 38.5) {
+                    tempAlert.innerHTML = '<div class="alert-medical warning"><strong>FIEBRE:</strong> Temperatura elevada</div>';
+                } else {
+                    tempAlert.innerHTML = '<div class="alert-medical success">Temperatura normal</div>';
+                }
+            }
+        }
+
+        // Funciones de historial médico
+        function agregarMedicamento() {
+            const input = document.getElementById('nuevo-medicamento');
+            const medicamento = input.value.trim();
+            
+            if (medicamento && !medicamentos.includes(medicamento)) {
+                medicamentos.push(medicamento);
+                input.value = '';
+                updateMedicamentosList();
+            }
+        }
+
+        function removerMedicamento(index) {
+            medicamentos.splice(index, 1);
+            updateMedicamentosList();
+        }
+
+        function updateMedicamentosList() {
+            const lista = document.getElementById('lista-medicamentos');
+            lista.innerHTML = medicamentos.map((med, index) => 
+                `<span class="badge bg-primary me-2 mb-2 fs-6">
+                    💊 ${med} 
+                    <i class="fas fa-times ms-1" onclick="removerMedicamento(${index})" style="cursor: pointer;"></i>
+                </span>`
+            ).join('');
+        }
+
+        function agregarAlergia() {
+            const input = document.getElementById('nueva-alergia');
+            const alergia = input.value.trim();
+            
+            if (alergia && !alergias.includes(alergia)) {
+                alergias.push(alergia);
+                input.value = '';
+                updateAlergiasList();
+            }
+        }
+
+        function removerAlergia(index) {
+            alergias.splice(index, 1);
+            updateAlergiasList();
+        }
+
+        function updateAlergiasList() {
+            const lista = document.getElementById('lista-alergias');
+            lista.innerHTML = alergias.map((alergia, index) => 
+                `<span class="badge bg-warning text-dark me-2 mb-2 fs-6">
+                    ⚠️ ${alergia} 
+                    <i class="fas fa-times ms-1" onclick="removerAlergia(${index})" style="cursor: pointer;"></i>
+                </span>`
+            ).join('');
+        }
+
+        // Funciones de mapa corporal
+        function selectBodyPart(parte) {
+            zonaSeleccionada = parte;
+            
+            // Resaltar parte seleccionada
+            document.querySelectorAll('.body-part').forEach(part => {
+                part.classList.remove('selected');
+            });
+            document.querySelector(`[data-part="${parte}"]`).classList.add('selected');
+            
+            // Mostrar formulario
+            document.getElementById('lesion-form').classList.remove('hidden');
+            document.getElementById('instruccion-mapa').classList.add('hidden');
+            document.getElementById('zona-seleccionada').textContent = nombresZonas[parte];
+            
+            // Limpiar formulario
+            document.getElementById('tipo-lesion').value = '';
+            document.getElementById('descripcion-lesion').value = '';
+        }
+
+        function updateLesionesList() {
+            const lista = document.getElementById('lista-lesiones');
+            if (currentEvaluation.lesiones.length === 0) {
+                lista.innerHTML = '<div class="col-12 text-muted text-center"><p>No se han registrado lesiones aún.</p></div>';
+                return;
+            }
+            
+            lista.innerHTML = currentEvaluation.lesiones.map((lesion, index) => 
+                `<div class="col-md-6 col-lg-4">
+                    <div class="card border-danger h-100">
+                        <div class="card-body">
+                            <h6 class="card-title text-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                ${nombresZonas[lesion.zona]}
+                            </h6>
+                            <p class="card-text">
+                                <strong>Tipo:</strong> ${lesion.tipo}<br>
+                                ${lesion.descripcion ? `<strong>Descripción:</strong> ${lesion.descripcion}` : ''}
+                            </p>
+                            <button class="btn btn-sm btn-outline-danger" onclick="removerLesion(${index})">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                </div>`
+            ).join('');
+        }
+
+        function removerLesion(index) {
+            const lesion = currentEvaluation.lesiones[index];
+            currentEvaluation.lesiones.splice(index, 1);
+            
+            // Quitar resaltado del mapa
+            const part = document.querySelector(`[data-part="${lesion.zona}"]`);
+            if (part) {
+                part.classList.remove('injured');
+            }
+            
+            updateLesionesList();
+            updateCompletionBadges();
+            showToast('Lesión eliminada');
+        }
+
+        // Función de resumen
+        function generateReport() {
+            if (!currentEvaluation) return;
+            
+            const reporte = document.getElementById('reporte-contenido');
+            const fecha = new Date(currentEvaluation.fechaCreacion).toLocaleString();
+            
+            let html = `
+                <div class="text-center mb-4">
+                    <h2 class="text-primary mb-3">🚑 REPORTE DE PRIMERA INTERVENCIÓN</h2>
+                    <div class="alert alert-info">
+                        <strong>Fecha y Hora:</strong> ${fecha}
+                    </div>
+                </div>
+            `;
+            
+            // Datos del paciente
+            if (currentEvaluation.datosPaciente) {
+                const datos = currentEvaluation.datosPaciente;
+                html += `
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5><i class="fas fa-user me-2"></i>DATOS DEL PACIENTE</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Nombre:</strong><br>
+                                    <span class="fs-5">${datos.nombre}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Sexo:</strong><br>
+                                    <span class="fs-5">${datos.sexo}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Edad:</strong><br>
+                                    <span class="fs-5">${datos.edad} años</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Signos vitales
+            if (currentEvaluation.signosVitales) {
+                const sv = currentEvaluation.signosVitales;
+                html += `
+                    <div class="card mb-4">
+                        <div class="card-header bg-danger text-white">
+                            <h5><i class="fas fa-heartbeat me-2"></i>SIGNOS VITALES</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                ${sv.sistolica ? `<div class="col-md-3"><strong>Presión Arterial:</strong><br><span class="fs-5">${sv.sistolica}/${sv.diastolica} mmHg</span></div>` : ''}
+                                ${sv.saturacion ? `<div class="col-md-3"><strong>Saturación O2:</strong><br><span class="fs-5">${sv.saturacion}%</span></div>` : ''}
+                                ${sv.glucosa ? `<div class="col-md-3"><strong>Glucosa:</strong><br><span class="fs-5">${sv.glucosa} mg/dL</span></div>` : ''}
+                                ${sv.temperatura ? `<div class="col-md-3"><strong>Temperatura:</strong><br><span class="fs-5">${sv.temperatura}°C</span></div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Estado clínico
+            if (currentEvaluation.estadoClinico) {
+                const ec = currentEvaluation.estadoClinico;
+                html += `
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h5><i class="fas fa-exclamation-triangle me-2"></i>ESTADO CLÍNICO</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Estado de Consciencia:</strong><br>
+                                    <span class="fs-5">${ec.consciencia}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Síntomas:</strong><br>
+                                    <span class="fs-6">${ec.sintomas.join(', ') || 'Ninguno reportado'}</span>
+                                </div>
+                                ${ec.observaciones ? `<div class="col-12 mt-3"><strong>Observaciones:</strong><br><p class="border p-2 bg-light">${ec.observaciones}</p></div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Historial médico
+            if (currentEvaluation.historialMedico) {
+                const hm = currentEvaluation.historialMedico;
+                html += `
+                    <div class="card mb-4">
+                        <div class="card-header text-white" style="background: #6f42c1;">
+                            <h5><i class="fas fa-file-medical me-2"></i>HISTORIAL MÉDICO</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <strong>Hipertenso:</strong><br>
+                                    <span class="fs-5">${hm.hipertenso === 'si' ? 'Sí' : hm.hipertenso === 'no' ? 'No' : 'No especificado'}</span>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Diabético:</strong><br>
+                                    <span class="fs-5">${hm.diabetico === 'si' ? 'Sí' : hm.diabetico === 'no' ? 'No' : 'No especificado'}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Medicamentos:</strong><br>
+                                    <span class="fs-6">${hm.medicamentos.join(', ') || 'Ninguno'}</span>
+                                </div>
+                                ${hm.alergias.length > 0 ? `<div class="col-12 mt-3"><strong>Alergias:</strong><br><span class="fs-6 text-warning">${hm.alergias.join(', ')}</span></div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Lesiones
+            if (currentEvaluation.lesiones.length > 0) {
+                html += `
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5><i class="fas fa-user-injured me-2"></i>LESIONES Y TRAUMATISMOS</h5>
+                        </div>
+                        <div class="card-body">
+                `;
+                
+                currentEvaluation.lesiones.forEach((lesion, index) => {
+                    html += `
+                        <div class="border-start border-danger border-3 ps-3 mb-3">
+                            <h6 class="text-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                ${nombresZonas[lesion.zona]}
+                            </h6>
+                            <p class="mb-1"><strong>Tipo:</strong> ${lesion.tipo}</p>
+                            ${lesion.descripcion ? `<p class="mb-1"><strong>Descripción:</strong> ${lesion.descripcion}</p>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Recomendaciones automáticas
+            html += `
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-lightbulb me-2"></i>RECOMENDACIONES PARA EL CENTRO DE SALUD</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="mb-0">
+            `;
+            
+            // Generar recomendaciones basadas en los datos
+            let recomendaciones = [];
+            
+            if (currentEvaluation.estadoClinico?.consciencia === 'inconsciente') {
+                recomendaciones.push('🚨 Paciente inconsciente - Requiere atención médica inmediata');
+            }
+            
+            if (currentEvaluation.signosVitales?.saturacion && currentEvaluation.signosVitales.saturacion < 90) {
+                recomendaciones.push('🫁 Saturación de oxígeno crítica - Administrar oxígeno');
+            }
+            
+            if (currentEvaluation.signosVitales?.glucosa && currentEvaluation.signosVitales.glucosa < 70) {
+                recomendaciones.push('🩸 Hipoglucemia detectada - Verificar y corregir nivel de glucosa');
+            }
+            
+            if (currentEvaluation.lesiones.some(l => l.tipo === 'fractura')) {
+                recomendaciones.push('🦴 Posibles fracturas - Realizar estudios radiológicos');
+            }
+            
+            if (currentEvaluation.historialMedico?.medicamentos && currentEvaluation.historialMedico.medicamentos.length > 0) {
+                recomendaciones.push('💊 Paciente con medicación habitual - Verificar interacciones farmacológicas');
+            }
+            
+            if (currentEvaluation.historialMedico?.alergias && currentEvaluation.historialMedico.alergias.length > 0) {
+                recomendaciones.push('⚠️ Paciente con alergias conocidas - Precaución con medicamentos');
+            }
+            
+            if (recomendaciones.length === 0) {
+                recomendaciones.push('✅ Continuar con protocolo estándar de atención médica');
+                recomendaciones.push('📋 Realizar evaluación médica completa');
+                recomendaciones.push('🔍 Monitorear signos vitales regularmente');
+            }
+            
+            recomendaciones.forEach(rec => {
+                html += `<li>${rec}</li>`;
+            });
+            
+            html += `
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            reporte.innerHTML = html;
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function shareReport() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Reporte Médico de Emergencia',
+                    text: `Reporte de ${currentEvaluation.datosPaciente?.nombre || 'Paciente'} - ${new Date().toLocaleDateString()}`,
+                    url: window.location.href
+                });
+            } else {
+                showToast('Funcionalidad de compartir no disponible en este dispositivo', 'info');
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Formulario datos paciente
+            document.getElementById('datos-paciente-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = {
+                    nombre: document.getElementById('nombre').value.trim(),
+                    sexo: document.querySelector('input[name="sexo"]:checked')?.value,
+                    edad: parseInt(document.getElementById('edad').value)
+                };
+                
+                if (!formData.nombre || !formData.sexo || !formData.edad) {
+                    showToast('Por favor completa todos los campos obligatorios', 'error');
+                    return;
+                }
+                
+                if (formData.edad < 0 || formData.edad > 120) {
+                    showToast('La edad debe estar entre 0 y 120 años', 'error');
+                    return;
+                }
+                
+                currentEvaluation.datosPaciente = formData;
+                updateDashboard();
+                showToast('Datos del paciente guardados correctamente');
+                setTimeout(() => showDashboard(), 1500);
+            });
+            
+            // Formulario signos vitales
+            document.getElementById('signos-vitales-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const sistolica = document.getElementById('presion-sistolica').value;
+                const diastolica = document.getElementById('presion-diastolica').value;
+                const saturacion = document.getElementById('saturacion-range').value;
+                const glucosa = document.getElementById('glucosa').value;
+                const temperatura = document.getElementById('temperatura').value;
+                
+                if (!sistolica && !saturacion && !glucosa && !temperatura) {
+                    showToast('Por favor ingresa al menos un signo vital', 'error');
+                    return;
+                }
+                
+                currentEvaluation.signosVitales = {
+                    sistolica: sistolica ? parseInt(sistolica) : null,
+                    diastolica: diastolica ? parseInt(diastolica) : null,
+                    saturacion: saturacion ? parseInt(saturacion) : null,
+                    glucosa: glucosa ? parseInt(glucosa) : null,
+                    temperatura: temperatura ? parseFloat(temperatura) : null,
+                    fecha: new Date().toISOString()
+                };
+                
+                updateDashboard();
+                showToast('Signos vitales guardados correctamente');
+                setTimeout(() => showDashboard(), 1500);
+            });
+            
+            // Formulario estado clínico
+            document.getElementById('estado-clinico-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const consciencia = document.querySelector('input[name="consciencia"]:checked')?.value;
+                const sintomas = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+                const observaciones = document.getElementById('observaciones').value.trim();
+                
+                if (!consciencia) {
+                    showToast('Por favor selecciona el estado de consciencia', 'error');
+                    return;
+                }
+                
+                currentEvaluation.estadoClinico = {
+                    consciencia,
+                    sintomas,
+                    observaciones: observaciones || null
+                };
+                
+                updateDashboard();
+                showToast('Estado clínico guardado correctamente');
+                setTimeout(() => showDashboard(), 1500);
+            });
+            
+            // Formulario historial médico
+            document.getElementById('historial-medico-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                currentEvaluation.historialMedico = {
+                    hipertenso: document.querySelector('input[name="hipertenso"]:checked')?.value || null,
+                    diabetico: document.querySelector('input[name="diabetico"]:checked')?.value || null,
+                    medicamentos: [...medicamentos],
+                    alergias: [...alergias]
+                };
+                
+                updateDashboard();
+                showToast('Historial médico guardado correctamente');
+                setTimeout(() => showDashboard(), 1500);
+            });
+            
+            // Formulario lesión
+            document.getElementById('form-lesion').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const tipo = document.getElementById('tipo-lesion').value;
+                const descripcion = document.getElementById('descripcion-lesion').value.trim();
+                
+                if (!tipo || !zonaSeleccionada) {
+                    showToast('Por favor selecciona el tipo de lesión', 'error');
+                    return;
+                }
+                
+                currentEvaluation.lesiones.push({
+                    zona: zonaSeleccionada,
+                    tipo,
+                    descripcion: descripcion || null
+                });
+                
+                // Marcar como lesionado
+                const part = document.querySelector(`[data-part="${zonaSeleccionada}"]`);
+                if (part) {
+                    part.classList.add('injured');
+                    part.classList.remove('selected');
+                }
+                
+                updateLesionesList();
+                updateDashboard();
+                
+                // Ocultar formulario
+                document.getElementById('lesion-form').classList.add('hidden');
+                document.getElementById('instruccion-mapa').classList.remove('hidden');
+                
+                showToast('Lesión registrada correctamente');
+            });
+            
+            // Event listeners para agregar medicamentos/alergias con Enter
+            document.getElementById('nuevo-medicamento').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    agregarMedicamento();
+                }
+            });
+            
+            document.getElementById('nueva-alergia').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    agregarAlergia();
+                }
+            });
+            
+            // Inicializar dashboard
+            updateDashboard();
+        });
+    </script>
+</body>
+</html>
