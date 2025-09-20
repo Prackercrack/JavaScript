@@ -1127,7 +1127,87 @@
                         }
                     }
                     break;
-                // Add other cases for different modules
+                    
+                case 'signos-vitales':
+                    if (currentEvaluation.signos_vitales && currentEvaluation.signos_vitales.length > 0) {
+                        const ultimosSignos = currentEvaluation.signos_vitales[currentEvaluation.signos_vitales.length - 1];
+                        if (ultimosSignos.presion_sistolica) document.getElementById('presion-sistolica').value = ultimosSignos.presion_sistolica;
+                        if (ultimosSignos.presion_diastolica) document.getElementById('presion-diastolica').value = ultimosSignos.presion_diastolica;
+                        if (ultimosSignos.saturacion_oxigeno) {
+                            document.getElementById('saturacion-range').value = ultimosSignos.saturacion_oxigeno;
+                            updateSaturacionValue(ultimosSignos.saturacion_oxigeno);
+                        }
+                        if (ultimosSignos.glucosa) {
+                            document.getElementById('glucosa').value = ultimosSignos.glucosa;
+                            evaluarGlucosa(ultimosSignos.glucosa);
+                        }
+                    }
+                    break;
+                    
+                case 'estado-clinico':
+                    if (currentEvaluation.estado_clinico) {
+                        const estado = currentEvaluation.estado_clinico;
+                        
+                        // Estado de consciencia
+                        const conscienciaRadio = document.querySelector(`input[name="consciencia"][value="${estado.estado_consciencia}"]`);
+                        if (conscienciaRadio) {
+                            conscienciaRadio.checked = true;
+                            updateRadioStyles();
+                        }
+                        
+                        // Dolencias
+                        estado.dolencias_principales.forEach(dolencia => {
+                            const checkbox = document.getElementById(dolencia);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        
+                        // Observaciones
+                        if (estado.observaciones) {
+                            document.getElementById('observaciones').value = estado.observaciones;
+                        }
+                    }
+                    break;
+                    
+                case 'historial-medico':
+                    if (currentEvaluation.historial_medico) {
+                        const historial = currentEvaluation.historial_medico;
+                        
+                        // Hipertenso
+                        if (historial.es_hipertenso !== null) {
+                            const hipertensoRadio = document.querySelector(`input[name="hipertenso"][value="${historial.es_hipertenso}"]`);
+                            if (hipertensoRadio) hipertensoRadio.checked = true;
+                        }
+                        
+                        // Diabético
+                        if (historial.es_diabetico !== null) {
+                            const diabeticoRadio = document.querySelector(`input[name="diabetico"][value="${historial.es_diabetico}"]`);
+                            if (diabeticoRadio) diabeticoRadio.checked = true;
+                        }
+                        
+                        // Medicamentos y alergias
+                        medicamentos = [...historial.medicamentos];
+                        alergias = [...historial.alergias];
+                        actualizarListaMedicamentos();
+                        actualizarListaAlergias();
+                    }
+                    break;
+                    
+                case 'mapa-corporal':
+                    mostrarLesiones();
+                    // Highlight injured parts
+                    if (currentEvaluation.lesiones) {
+                        currentEvaluation.lesiones.forEach(lesion => {
+                            const part = document.querySelector(`[data-part="${lesion.zona_corporal}"]`);
+                            if (part) {
+                                part.style.backgroundColor = 'rgba(220, 53, 69, 0.7)';
+                            }
+                        });
+                    }
+                    break;
+                    
+                case 'resumen':
+                    generarResumen();
+                    break;
             }
         }
 
