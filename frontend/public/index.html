@@ -1159,6 +1159,78 @@
             }
         }
 
+        // Save signos vitales
+        async function saveSignosVitales(formData) {
+            try {
+                showLoading();
+                const updatedEvaluation = await apiCall(`/evaluaciones/${currentEvaluation.id}/signos-vitales`, {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                currentEvaluation = updatedEvaluation;
+                updateDashboard();
+                showAlert('Signos vitales guardados correctamente', 'success');
+                
+                setTimeout(() => {
+                    showDashboard();
+                }, 1500);
+                
+            } catch (error) {
+                showAlert('Error al guardar los signos vitales', 'danger');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Save estado clinico
+        async function saveEstadoClinico(formData) {
+            try {
+                showLoading();
+                const updatedEvaluation = await apiCall(`/evaluaciones/${currentEvaluation.id}/estado-clinico`, {
+                    method: 'PUT',
+                    body: JSON.stringify(formData)
+                });
+                
+                currentEvaluation = updatedEvaluation;
+                updateDashboard();
+                showAlert('Estado clínico guardado correctamente', 'success');
+                
+                setTimeout(() => {
+                    showDashboard();
+                }, 1500);
+                
+            } catch (error) {
+                showAlert('Error al guardar el estado clínico', 'danger');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Save historial medico
+        async function saveHistorialMedico(formData) {
+            try {
+                showLoading();
+                const updatedEvaluation = await apiCall(`/evaluaciones/${currentEvaluation.id}/historial-medico`, {
+                    method: 'PUT',
+                    body: JSON.stringify(formData)
+                });
+                
+                currentEvaluation = updatedEvaluation;
+                updateDashboard();
+                showAlert('Historial médico guardado correctamente', 'success');
+                
+                setTimeout(() => {
+                    showDashboard();
+                }, 1500);
+                
+            } catch (error) {
+                showAlert('Error al guardar el historial médico', 'danger');
+            } finally {
+                hideLoading();
+            }
+        }
+
         // Form submissions
         document.addEventListener('DOMContentLoaded', function() {
             // Patient data form
