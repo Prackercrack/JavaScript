@@ -1,34 +1,220 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.App {
+  text-align: left;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+/* Estilos personalizados para la aplicación médica */
+.medical-card {
+  @apply bg-white rounded-lg shadow-lg p-6 border-l-4;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.medical-card.priority {
+  @apply border-red-500 bg-red-50;
 }
 
-.App-link {
-    color: #61dafb;
+.medical-card.normal {
+  @apply border-green-500 bg-green-50;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.medical-card.warning {
+  @apply border-yellow-500 bg-yellow-50;
+}
+
+/* Botones de emergencia */
+.emergency-btn {
+  @apply bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors shadow-lg;
+}
+
+.emergency-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Formularios médicos */
+.medical-input {
+  @apply w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-lg;
+}
+
+.medical-input:focus {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* Labels médicos */
+.medical-label {
+  @apply block text-sm font-semibold text-gray-700 mb-2 uppercase tracking-wide;
+}
+
+/* Cards de módulos */
+.module-card {
+  @apply bg-white rounded-xl shadow-md p-6 cursor-pointer hover:shadow-xl transition-all duration-200 border border-gray-200;
+}
+
+.module-card:hover {
+  transform: translateY(-2px);
+}
+
+.module-card.completed {
+  @apply bg-green-50 border-green-200;
+}
+
+/* Iconos de estado */
+.status-icon {
+  @apply w-6 h-6 rounded-full flex items-center justify-center text-white text-sm font-bold;
+}
+
+.status-icon.completed {
+  @apply bg-green-500;
+}
+
+.status-icon.pending {
+  @apply bg-gray-400;
+}
+
+.status-icon.alert {
+  @apply bg-red-500;
+}
+
+/* Animaciones */
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .medical-input {
+    @apply p-4 text-base;
+  }
+  
+  .emergency-btn {
+    @apply px-4 py-3 text-base;
+  }
+  
+  .module-card {
+    @apply p-4;
+  }
+}
+
+/* Print styles para reportes */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  .print-only {
+    display: block !important;
+  }
+  
+  body {
+    font-size: 12pt;
+    line-height: 1.4;
+  }
+}
+
+/* Estilos para alertas médicas */
+.alert-critical {
+  @apply bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4;
+}
+
+.alert-warning {
+  @apply bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4;
+}
+
+.alert-info {
+  @apply bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-4;
+}
+
+/* Loading spinner */
+.spinner {
+  @apply inline-block w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin;
+}
+
+/* Estilos para el mapa corporal (para implementar después) */
+.body-map {
+  @apply relative w-full max-w-md mx-auto;
+}
+
+.body-map svg {
+  @apply w-full h-auto;
+}
+
+.body-part {
+  @apply cursor-pointer transition-colors duration-200;
+}
+
+.body-part:hover {
+  opacity: 0.8;
+}
+
+.body-part.injured {
+  fill: #ef4444;
+}
+
+.body-part.normal {
+  fill: #6b7280;
+}
+
+/* Estilos para signos vitales */
+.vitals-grid {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4;
+}
+
+.vital-card {
+  @apply bg-white rounded-lg p-4 border border-gray-200 text-center;
+}
+
+.vital-value {
+  @apply text-3xl font-bold mb-2;
+}
+
+.vital-label {
+  @apply text-sm text-gray-600 uppercase tracking-wide;
+}
+
+.vital-normal {
+  @apply text-green-600;
+}
+
+.vital-warning {
+  @apply text-yellow-600;
+}
+
+.vital-critical {
+  @apply text-red-600;
+}
+
+/* Utilidades adicionales */
+.text-shadow {
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Estados de conexión */
+.connection-status {
+  @apply fixed top-4 right-4 px-4 py-2 rounded-lg text-white text-sm font-medium z-50;
+}
+
+.connection-status.online {
+  @apply bg-green-500;
+}
+
+.connection-status.offline {
+  @apply bg-red-500;
 }
