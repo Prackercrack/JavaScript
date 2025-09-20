@@ -673,6 +673,132 @@
             </div>
         </div>
 
+        <!-- Mapa Corporal View -->
+        <div id="mapa-corporal-view" class="hidden">
+            <a href="#" class="back-btn" onclick="showDashboard()">
+                <i class="fas fa-arrow-left me-2"></i>Volver al Dashboard
+            </a>
+            
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="module-icon green me-3" style="width: 50px; height: 50px;">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">Mapa Corporal</h4>
+                            <p class="mb-0 opacity-75">Localización de lesiones y traumatismos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Body Map -->
+                        <div class="col-md-6">
+                            <div class="body-map-container">
+                                <h6 class="text-center mb-3">Haz clic en las zonas afectadas</h6>
+                                <div class="text-center" style="position: relative;">
+                                    <!-- Simplified body map using divs -->
+                                    <div style="width: 200px; height: 400px; margin: 0 auto; position: relative; background: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 400\"><ellipse cx=\"100\" cy=\"50\" rx=\"30\" ry=\"35\" fill=\"%23f8f9fa\" stroke=\"%23dee2e6\" stroke-width=\"2\"/><rect x=\"75\" y=\"80\" width=\"50\" height=\"80\" fill=\"%23f8f9fa\" stroke=\"%23dee2e6\" stroke-width=\"2\" rx=\"10\"/><rect x=\"60\" y=\"90\" width=\"20\" height=\"60\" fill=\"%23f8f9fa\" stroke=\"%23dee2e6\" stroke-width=\"2\" rx=\"10\"/><rect x=\"120\" y=\"90\" width=\"20\" height=\"60\" fill=\"%23f8f9fa\" stroke=\"%23dee2e6\" stroke-width=\"2\" rx=\"10\"/><rect x=\"80\" y=\"160\" width=\"40\" height=\"100\" fill=\"%23f8f9fa\" stroke=\"%23dee2e6\" stroke-width=\"2\" rx=\"5\"/><rect x=\"65\" y=\"260\" width=\"25\" height=\"80\" fill=\"%23f8f9fa\" stroke=\"%23dee2e6\" stroke-width=\"2\" rx=\"5\"/><rect x=\"110\" y=\"260\" width=\"25\" height=\"80\" fill=\"%23f8f9fa\" stroke=\"%23dee2e6\" stroke-width=\"2\" rx=\"5\"/><rect x=\"60\" y=\"340\" width=\"35\" height=\"20\" fill=\"%23f8f9fa\" stroke=\"%23dee2e6\" stroke-width=\"2\" rx=\"10\"/><rect x=\"105\" y=\"340\" width=\"35\" height=\"20\" fill=\"%23f8f9fa\" stroke=\"%23dee2e6\" stroke-width=\"2\" rx=\"10\"/></svg>') no-repeat center; background-size: contain;">
+                                        
+                                        <!-- Clickable body parts -->
+                                        <div class="body-part" data-part="cabeza" style="position: absolute; top: 20px; left: 70px; width: 60px; height: 60px; border-radius: 50%; cursor: pointer;" onclick="selectBodyPart('cabeza')"></div>
+                                        <div class="body-part" data-part="cuello" style="position: absolute; top: 75px; left: 85px; width: 30px; height: 20px; cursor: pointer;" onclick="selectBodyPart('cuello')"></div>
+                                        <div class="body-part" data-part="torax" style="position: absolute; top: 90px; left: 75px; width: 50px; height: 80px; cursor: pointer;" onclick="selectBodyPart('torax')"></div>
+                                        <div class="body-part" data-part="brazo_izquierdo" style="position: absolute; top: 90px; left: 40px; width: 35px; height: 70px; cursor: pointer;" onclick="selectBodyPart('brazo_izquierdo')"></div>
+                                        <div class="body-part" data-part="brazo_derecho" style="position: absolute; top: 90px; left: 125px; width: 35px; height: 70px; cursor: pointer;" onclick="selectBodyPart('brazo_derecho')"></div>
+                                        <div class="body-part" data-part="abdomen" style="position: absolute; top: 160px; left: 80px; width: 40px; height: 60px; cursor: pointer;" onclick="selectBodyPart('abdomen')"></div>
+                                        <div class="body-part" data-part="pelvis" style="position: absolute; top: 220px; left: 80px; width: 40px; height: 40px; cursor: pointer;" onclick="selectBodyPart('pelvis')"></div>
+                                        <div class="body-part" data-part="pierna_izquierda" style="position: absolute; top: 260px; left: 65px; width: 25px; height: 80px; cursor: pointer;" onclick="selectBodyPart('pierna_izquierda')"></div>
+                                        <div class="body-part" data-part="pierna_derecha" style="position: absolute; top: 260px; left: 110px; width: 25px; height: 80px; cursor: pointer;" onclick="selectBodyPart('pierna_derecha')"></div>
+                                        <div class="body-part" data-part="pie_izquierdo" style="position: absolute; top: 340px; left: 60px; width: 35px; height: 20px; cursor: pointer;" onclick="selectBodyPart('pie_izquierdo')"></div>
+                                        <div class="body-part" data-part="pie_derecho" style="position: absolute; top: 340px; left: 105px; width: 35px; height: 20px; cursor: pointer;" onclick="selectBodyPart('pie_derecho')"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Injury Form -->
+                        <div class="col-md-6">
+                            <form id="lesion-form" class="hidden">
+                                <h6>Registrar lesión en: <span id="zona-seleccionada" class="text-primary"></span></h6>
+                                
+                                <div class="mb-3">
+                                    <label class="medical-label">Tipo de lesión</label>
+                                    <select class="form-select" id="tipo-lesion" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="fractura">Fractura</option>
+                                        <option value="herida">Herida</option>
+                                        <option value="quemadura">Quemadura</option>
+                                        <option value="contusion">Contusión</option>
+                                        <option value="dolor">Dolor</option>
+                                        <option value="inflamacion">Inflamación</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="medical-label">Descripción</label>
+                                    <textarea class="form-control" id="descripcion-lesion" rows="3" 
+                                              placeholder="Describe la lesión detalladamente..."></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="fas fa-plus me-2"></i>Registrar Lesión
+                                </button>
+                            </form>
+                            
+                            <div id="instruccion-mapa" class="text-center text-muted">
+                                <i class="fas fa-hand-pointer fa-2x mb-3"></i>
+                                <p>Haz clic en las partes del cuerpo para registrar lesiones</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Lista de lesiones registradas -->
+                    <div class="mt-4">
+                        <h6>Lesiones registradas:</h6>
+                        <div id="lista-lesiones" class="row g-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen Final View -->
+        <div id="resumen-view" class="hidden">
+            <a href="#" class="back-btn" onclick="showDashboard()">
+                <i class="fas fa-arrow-left me-2"></i>Volver al Dashboard
+            </a>
+            
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="module-icon gray me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0">Resumen Final</h4>
+                                <p class="mb-0 opacity-75">Reporte completo para centro de salud</p>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-outline-light me-2" onclick="printReport()">
+                                <i class="fas fa-print me-2"></i>Imprimir
+                            </button>
+                            <button class="btn btn-light" onclick="exportReport()">
+                                <i class="fas fa-download me-2"></i>Exportar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="reporte-contenido">
+                        <!-- Contenido del reporte se genera dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Historial Médico View -->
         <div id="historial-medico-view" class="hidden">
             <a href="#" class="back-btn" onclick="showDashboard()">
