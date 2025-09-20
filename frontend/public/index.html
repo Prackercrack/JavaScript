@@ -1024,6 +1024,116 @@
             });
         }
 
+        // Signos Vitales functions
+        function updateSaturacionValue(value) {
+            document.getElementById('saturacion-display').textContent = value + '%';
+            
+            // Alert based on saturation level
+            const alertDiv = document.getElementById('saturacion-alert');
+            if (value < 90) {
+                alertDiv.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i><strong>CRÍTICO:</strong> Saturación muy baja - Requiere oxígeno inmediatamente</div>';
+            } else if (value < 95) {
+                alertDiv.innerHTML = '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i><strong>ALERTA:</strong> Saturación baja - Monitoreo continuo</div>';
+            } else {
+                alertDiv.innerHTML = '<div class="alert alert-success"><i class="fas fa-check me-2"></i>Saturación normal</div>';
+            }
+        }
+
+        function setGlucosaEmergency() {
+            const glucosaInput = document.getElementById('glucosa');
+            glucosaInput.value = 40; // Hipoglucemia severa
+            evaluarGlucosa(40);
+        }
+
+        function evaluarGlucosa(value) {
+            const alertDiv = document.getElementById('glucosa-alert');
+            if (value < 70) {
+                alertDiv.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i><strong>HIPOGLUCEMIA:</strong> Administrar glucosa inmediatamente</div>';
+            } else if (value > 200) {
+                alertDiv.innerHTML = '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i><strong>HIPERGLUCEMIA:</strong> Posible crisis diabética</div>';
+            } else {
+                alertDiv.innerHTML = '<div class="alert alert-success"><i class="fas fa-check me-2"></i>Glucosa en rango normal</div>';
+            }
+        }
+
+        async function evaluarPresion() {
+            const sistolica = parseInt(document.getElementById('presion-sistolica').value);
+            const diastolica = parseInt(document.getElementById('presion-diastolica').value);
+            
+            if (!sistolica || !diastolica) return;
+            
+            try {
+                const evaluation = await apiCall(`/evaluaciones/${currentEvaluation.id}/evaluar-presion?sistolica=${sistolica}&diastolica=${diastolica}`, {
+                    method: 'POST'
+                });
+                
+                const alertDiv = document.getElementById('presion-alert');
+                if (evaluation.estado === 'alerta') {
+                    alertDiv.innerHTML = `<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i><strong>ALERTA:</strong> ${evaluation.alertas.join(', ')}</div>`;
+                } else {
+                    alertDiv.innerHTML = '<div class="alert alert-success"><i class="fas fa-check me-2"></i>Presión arterial normal</div>';
+                }
+            } catch (error) {
+                console.error('Error evaluating pressure:', error);
+            }
+        }
+
+        // Historial Médico functions
+        let medicamentos = [];
+        let alergias = [];
+
+        function agregarMedicamento() {
+            const input = document.getElementById('nuevo-medicamento');
+            const medicamento = input.value.trim();
+            
+            if (medicamento && !medicamentos.includes(medicamento)) {
+                medicamentos.push(medicamento);
+                input.value = '';
+                actualizarListaMedicamentos();
+            }
+        }
+
+        function removerMedicamento(index) {
+            medicamentos.splice(index, 1);
+            actualizarListaMedicamentos();
+        }
+
+        function actualizarListaMedicamentos() {
+            const lista = document.getElementById('lista-medicamentos');
+            lista.innerHTML = medicamentos.map((med, index) => 
+                `<span class="badge bg-primary me-2 mb-2">
+                    ${med} 
+                    <i class="fas fa-times ms-1 cursor-pointer" onclick="removerMedicamento(${index})" style="cursor: pointer;"></i>
+                </span>`
+            ).join('');
+        }
+
+        function agregarAlergia() {
+            const input = document.getElementById('nueva-alergia');
+            const alergia = input.value.trim();
+            
+            if (alergia && !alergias.includes(alergia)) {
+                alergias.push(alergia);
+                input.value = '';
+                actualizarListaAlergias();
+            }
+        }
+
+        function removerAlergia(index) {
+            alergias.splice(index, 1);
+            actualizarListaAlergias();
+        }
+
+        function actualizarListaAlergias() {
+            const lista = document.getElementById('lista-alergias');
+            lista.innerHTML = alergias.map((alergia, index) => 
+                `<span class="badge bg-warning me-2 mb-2">
+                    ${alergia} 
+                    <i class="fas fa-times ms-1 cursor-pointer" onclick="removerAlergia(${index})" style="cursor: pointer;"></i>
+                </span>`
+            ).join('');
+        }
+
         // Save patient data
         async function savePatientsData(formData) {
             try {
