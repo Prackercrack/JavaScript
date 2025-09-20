@@ -1,151 +1,795 @@
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#000000" />
-        <meta name="description" content="A product of emergent.sh" />
-        <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-        <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚑 Primera Intervención - Sistema Médico</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Font Awesome for medical icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #dc3545;
+            --secondary-color: #0d6efd;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-        <title>Emergent | Fullstack App</title>
-    </head>
-    <body>
-        <noscript>You need to enable JavaScript to run this app.</noscript>
-        <div id="root"></div>
-        <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
 
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
+        .medical-header {
+            background: linear-gradient(135deg, var(--primary-color), #bb2d3b);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
 
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
-        <a
-            id="emergent-badge"
-            target="_blank"
-            href="https://app.emergent.sh/?utm_source=emergent-badge"
-            style="
-                display: flex !important;
-                align-items: center !important;
-                position: fixed !important;
-                bottom: 20px;
-                right: 20px;
-                text-decoration: none;
-                padding: 6px 10px;
-                font-family: -apple-system, BlinkMacSystemFont,
-                    &quot;Segoe UI&quot;, Roboto, Oxygen, Ubuntu, Cantarell,
-                    &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;,
-                    sans-serif !important;
-                font-size: 12px !important;
-                z-index: 9999 !important;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
-                border-radius: 8px !important;
-                background-color: #ffffff !important;
-                border: 1px solid rgba(255, 255, 255, 0.25) !important;
-            "
-        >
-            <div
-                style="display: flex; flex-direction: row; align-items: center"
-            >
-                <img
-                    style="width: 20px; height: 20px; margin-right: 8px"
-                    src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4"
-                />
-                <p
-                    style="
-                        color: #000000;
-                        font-family: -apple-system, BlinkMacSystemFont,
-                            &quot;Segoe UI&quot;, Roboto, Oxygen, Ubuntu,
-                            Cantarell, &quot;Open Sans&quot;,
-                            &quot;Helvetica Neue&quot;, sans-serif !important;
-                        font-size: 12px !important;
-                        align-items: center;
-                        margin-bottom: 0;
-                    "
-                >
-                    Made with Emergent
-                </p>
+        .module-card {
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: 100%;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .module-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .module-icon.blue { background: linear-gradient(135deg, #0d6efd, #0b5ed7); }
+        .module-icon.red { background: linear-gradient(135deg, #dc3545, #bb2d3b); }
+        .module-icon.green { background: linear-gradient(135deg, #198754, #146c43); }
+        .module-icon.yellow { background: linear-gradient(135deg, #ffc107, #ffb700); }
+        .module-icon.purple { background: linear-gradient(135deg, #6f42c1, #5a32a3); }
+        .module-icon.gray { background: linear-gradient(135deg, #6c757d, #5a6268); }
+
+        .btn-emergency {
+            background: linear-gradient(135deg, var(--primary-color), #bb2d3b);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-emergency:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3);
+        }
+
+        .completed-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--success-color);
+            color: white;
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+
+        .medical-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .vitals-input {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: #f8f9fa;
+        }
+
+        .alert-custom {
+            border-radius: 12px;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+
+        .body-map-container {
+            max-width: 400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .body-part {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            fill: #6c757d;
+            opacity: 0.7;
+        }
+
+        .body-part:hover {
+            opacity: 1;
+            fill: #ffc107;
+        }
+
+        .body-part.injured {
+            fill: #dc3545;
+            opacity: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .medical-header {
+                padding: 1rem 0;
+            }
+            
+            .module-card {
+                margin-bottom: 1rem;
+            }
+            
+            .btn-emergency {
+                width: 100%;
+                margin-bottom: 1rem;
+            }
+        }
+
+        .evaluation-info {
+            background: linear-gradient(135deg, #fff5f5, #fef2f2);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .back-btn {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            color: #bb2d3b;
+        }
+
+        .medical-radio {
+            cursor: pointer;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .medical-radio:hover {
+            border-color: var(--primary-color);
+            background-color: #fff5f5;
+        }
+
+        .medical-radio input[type="radio"]:checked + .medical-radio {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="medical-header">
+        <div class="container">
+            <div class="text-center">
+                <h1 class="display-4 fw-bold mb-2">🚑 Primera Intervención</h1>
+                <p class="lead mb-0">Sistema de Evaluación Médica de Emergencia</p>
             </div>
-        </a>
-        <script>
-            !(function (t, e) {
-                var o, n, p, r;
-                e.__SV ||
-                    ((window.posthog = e),
-                    (e._i = []),
-                    (e.init = function (i, s, a) {
-                        function g(t, e) {
-                            var o = e.split(".");
-                            2 == o.length && ((t = t[o[0]]), (e = o[1])),
-                                (t[e] = function () {
-                                    t.push(
-                                        [e].concat(
-                                            Array.prototype.slice.call(
-                                                arguments,
-                                                0,
-                                            ),
-                                        ),
-                                    );
-                                });
-                        }
-                        ((p = t.createElement("script")).type =
-                            "text/javascript"),
-                            (p.crossOrigin = "anonymous"),
-                            (p.async = !0),
-                            (p.src =
-                                s.api_host.replace(
-                                    ".i.posthog.com",
-                                    "-assets.i.posthog.com",
-                                ) + "/static/array.js"),
-                            (r =
-                                t.getElementsByTagName(
-                                    "script",
-                                )[0]).parentNode.insertBefore(p, r);
-                        var u = e;
-                        for (
-                            void 0 !== a ? (u = e[a] = []) : (a = "posthog"),
-                                u.people = u.people || [],
-                                u.toString = function (t) {
-                                    var e = "posthog";
-                                    return (
-                                        "posthog" !== a && (e += "." + a),
-                                        t || (e += " (stub)"),
-                                        e
-                                    );
-                                },
-                                u.people.toString = function () {
-                                    return u.toString(1) + ".people (stub)";
-                                },
-                                o =
-                                    "init me ws ys ps bs capture je Di ks register register_once register_for_session unregister unregister_for_session Ps getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty Es $s createPersonProfile Is opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing Ss debug xs getPageViewId captureTraceFeedback captureTraceMetric".split(
-                                        " ",
-                                    ),
-                                n = 0;
-                            n < o.length;
-                            n++
-                        )
-                            g(u, o[n]);
-                        e._i.push([i, s, a]);
-                    }),
-                    (e.__SV = 1));
-            })(document, window.posthog || []);
-            posthog.init("phc_yJW1VjHGGwmCbbrtczfqqNxgBDbhlhOWcdzcIJEOTFE", {
-                api_host: "https://us.i.posthog.com",
-                person_profiles: "identified_only", // or 'always' to create profiles for anonymous users as well
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Dashboard View -->
+        <div id="dashboard-view">
+            <!-- Create New Evaluation Button -->
+            <div class="text-center mb-4" id="new-evaluation-section">
+                <button class="btn btn-emergency btn-lg" onclick="createNewEvaluation()">
+                    <i class="fas fa-plus me-2"></i>Nueva Evaluación
+                </button>
+            </div>
+
+            <!-- Current Evaluation Info -->
+            <div id="current-evaluation-info" class="hidden">
+                <div class="evaluation-info">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-1">📋 Evaluación Activa</h5>
+                            <p class="mb-0" id="evaluation-details">
+                                <span id="patient-name">Paciente sin identificar</span> - 
+                                Creada: <span id="creation-time"></span>
+                            </p>
+                        </div>
+                        <button class="btn btn-outline-danger" onclick="createNewEvaluation()">
+                            Nueva Evaluación
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modules Grid -->
+            <div class="row g-4" id="modules-grid">
+                <!-- Datos del Paciente -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('datos-paciente')">
+                        <div class="card-body">
+                            <div class="module-icon blue">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Datos del Paciente</h5>
+                            <p class="card-text text-muted">Nombre, sexo, edad</p>
+                            <div class="completed-badge hidden" id="completed-datos-paciente">
+                                <i class="fas fa-check"></i> Completado
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signos Vitales -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('signos-vitales')">
+                        <div class="card-body">
+                            <div class="module-icon red">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Signos Vitales</h5>
+                            <p class="card-text text-muted">Presión, saturación, glucosa</p>
+                            <div class="completed-badge hidden" id="completed-signos-vitales">
+                                <i class="fas fa-check"></i> Completado
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mapa Corporal -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('mapa-corporal')">
+                        <div class="card-body">
+                            <div class="module-icon green">
+                                <i class="fas fa-user-injured"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Mapa Corporal</h5>
+                            <p class="card-text text-muted">Lesiones y traumatismos</p>
+                            <div class="completed-badge hidden" id="completed-mapa-corporal">
+                                <i class="fas fa-check"></i> Completado
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado Clínico -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('estado-clinico')">
+                        <div class="card-body">
+                            <div class="module-icon yellow">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Estado Clínico</h5>
+                            <p class="card-text text-muted">Consciencia, dolencias</p>
+                            <div class="completed-badge hidden" id="completed-estado-clinico">
+                                <i class="fas fa-check"></i> Completado
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historial Médico -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('historial-medico')">
+                        <div class="card-body">
+                            <div class="module-icon purple">
+                                <i class="fas fa-file-medical"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Historial Médico</h5>
+                            <p class="card-text text-muted">Medicamentos, alergias</p>
+                            <div class="completed-badge hidden" id="completed-historial-medico">
+                                <i class="fas fa-check"></i> Completado
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumen Final -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card module-card h-100 position-relative" onclick="showModule('resumen')">
+                        <div class="card-body">
+                            <div class="module-icon gray">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">Resumen Final</h5>
+                            <p class="card-text text-muted">Reporte completo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Card -->
+            <div class="card mt-5" id="instructions-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">¿Cómo usar el sistema?</h5>
+                    <div class="row">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-primary mb-2">
+                                <i class="fas fa-plus-circle fa-2x"></i>
+                            </div>
+                            <p class="small">1. Haz clic en "Nueva Evaluación" para comenzar</p>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-success mb-2">
+                                <i class="fas fa-mouse-pointer fa-2x"></i>
+                            </div>
+                            <p class="small">2. Utiliza cualquier módulo en el orden que necesites</p>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-warning mb-2">
+                                <i class="fas fa-save fa-2x"></i>
+                            </div>
+                            <p class="small">3. Los datos se guardan automáticamente</p>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-info mb-2">
+                                <i class="fas fa-clipboard-check fa-2x"></i>
+                            </div>
+                            <p class="small">4. Revisa el resumen final antes de transferir</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Views (Initially Hidden) -->
+        
+        <!-- Datos del Paciente View -->
+        <div id="datos-paciente-view" class="hidden">
+            <a href="#" class="back-btn" onclick="showDashboard()">
+                <i class="fas fa-arrow-left me-2"></i>Volver al Dashboard
+            </a>
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="module-icon blue me-3" style="width: 50px; height: 50px;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">Datos del Paciente</h4>
+                            <p class="mb-0 opacity-75">Información básica de identificación</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form id="datos-paciente-form">
+                        <div class="mb-4">
+                            <label class="medical-label">Nombre completo *</label>
+                            <input type="text" class="form-control" id="nombre" placeholder="Ingrese el nombre del paciente" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="medical-label">Sexo *</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="medical-radio">
+                                        <input type="radio" name="sexo" value="masculino" id="sexo-masculino" class="d-none">
+                                        <label for="sexo-masculino" class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-mars me-2"></i>Masculino
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="medical-radio">
+                                        <input type="radio" name="sexo" value="femenino" id="sexo-femenino" class="d-none">
+                                        <label for="sexo-femenino" class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-venus me-2"></i>Femenino
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="medical-label">Edad *</label>
+                            <input type="number" class="form-control" id="edad" min="0" max="120" placeholder="Edad en años" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-emergency btn-lg w-100">
+                            <i class="fas fa-save me-2"></i>Guardar Datos del Paciente
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Modal -->
+        <div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static">
+            <div class="modal-dialog modal-sm modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center p-4">
+                        <div class="loading mb-3"></div>
+                        <p class="mb-0">Procesando...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alert-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;"></div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Global variables
+        let currentEvaluation = null;
+        const BACKEND_URL = window.location.hostname === 'localhost' ? 'http://localhost:8001' : '';
+        const API = `${BACKEND_URL}/api`;
+
+        // Utility functions
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            const alertId = 'alert-' + Date.now();
+            
+            const alertHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert" id="${alertId}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            alertContainer.insertAdjacentHTML('beforeend', alertHTML);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        function showLoading() {
+            const modal = new bootstrap.Modal(document.getElementById('loadingModal'));
+            modal.show();
+        }
+
+        function hideLoading() {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('loadingModal'));
+            if (modal) {
+                modal.hide();
+            }
+        }
+
+        // API functions
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${API}${endpoint}`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        // Create new evaluation
+        async function createNewEvaluation() {
+            try {
+                showLoading();
+                const evaluation = await apiCall('/evaluaciones', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        bombero_responsable: 'Sistema',
+                        ubicacion_incidente: ''
+                    })
+                });
+                
+                currentEvaluation = evaluation;
+                updateDashboard();
+                showAlert('Nueva evaluación creada correctamente', 'success');
+            } catch (error) {
+                showAlert('Error al crear nueva evaluación', 'danger');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            if (currentEvaluation) {
+                document.getElementById('new-evaluation-section').classList.add('hidden');
+                document.getElementById('current-evaluation-info').classList.remove('hidden');
+                document.getElementById('instructions-card').classList.add('hidden');
+                
+                // Update evaluation details
+                document.getElementById('patient-name').textContent = 
+                    currentEvaluation.datos_paciente?.nombre || 'Paciente sin identificar';
+                document.getElementById('creation-time').textContent = 
+                    new Date(currentEvaluation.fecha_creacion).toLocaleTimeString();
+                
+                // Update completion badges
+                updateCompletionBadges();
+                
+                // Enable module cards
+                const moduleCards = document.querySelectorAll('.module-card');
+                moduleCards.forEach(card => {
+                    card.style.opacity = '1';
+                    card.style.pointerEvents = 'auto';
+                });
+            } else {
+                document.getElementById('new-evaluation-section').classList.remove('hidden');
+                document.getElementById('current-evaluation-info').classList.add('hidden');
+                document.getElementById('instructions-card').classList.remove('hidden');
+                
+                // Disable module cards
+                const moduleCards = document.querySelectorAll('.module-card');
+                moduleCards.forEach(card => {
+                    card.style.opacity = '0.5';
+                    card.style.pointerEvents = 'none';
+                });
+            }
+        }
+
+        // Update completion badges
+        function updateCompletionBadges() {
+            if (!currentEvaluation) return;
+            
+            // Datos del paciente
+            const datosCompleted = document.getElementById('completed-datos-paciente');
+            if (currentEvaluation.datos_paciente) {
+                datosCompleted.classList.remove('hidden');
+            } else {
+                datosCompleted.classList.add('hidden');
+            }
+            
+            // Signos vitales
+            const signosCompleted = document.getElementById('completed-signos-vitales');
+            if (currentEvaluation.signos_vitales && currentEvaluation.signos_vitales.length > 0) {
+                signosCompleted.classList.remove('hidden');
+            } else {
+                signosCompleted.classList.add('hidden');
+            }
+            
+            // Lesiones
+            const lesionesCompleted = document.getElementById('completed-mapa-corporal');
+            if (currentEvaluation.lesiones && currentEvaluation.lesiones.length > 0) {
+                lesionesCompleted.classList.remove('hidden');
+            } else {
+                lesionesCompleted.classList.add('hidden');
+            }
+            
+            // Estado clínico
+            const estadoCompleted = document.getElementById('completed-estado-clinico');
+            if (currentEvaluation.estado_clinico) {
+                estadoCompleted.classList.remove('hidden');
+            } else {
+                estadoCompleted.classList.add('hidden');
+            }
+            
+            // Historial médico
+            const historialCompleted = document.getElementById('completed-historial-medico');
+            if (currentEvaluation.historial_medico) {
+                historialCompleted.classList.remove('hidden');
+            } else {
+                historialCompleted.classList.add('hidden');
+            }
+        }
+
+        // Show module
+        function showModule(moduleId) {
+            if (!currentEvaluation) {
+                showAlert('Primero debes crear una nueva evaluación', 'warning');
+                return;
+            }
+            
+            // Hide dashboard
+            document.getElementById('dashboard-view').classList.add('hidden');
+            
+            // Show module view
+            const moduleView = document.getElementById(`${moduleId}-view`);
+            if (moduleView) {
+                moduleView.classList.remove('hidden');
+                
+                // Load data if exists
+                loadModuleData(moduleId);
+            }
+        }
+
+        // Show dashboard
+        function showDashboard() {
+            // Hide all module views
+            const moduleViews = document.querySelectorAll('[id$="-view"]');
+            moduleViews.forEach(view => {
+                if (view.id !== 'dashboard-view') {
+                    view.classList.add('hidden');
+                }
             });
-        </script>
-    </body>
+            
+            // Show dashboard
+            document.getElementById('dashboard-view').classList.remove('hidden');
+        }
+
+        // Load module data
+        function loadModuleData(moduleId) {
+            if (!currentEvaluation) return;
+            
+            switch (moduleId) {
+                case 'datos-paciente':
+                    if (currentEvaluation.datos_paciente) {
+                        document.getElementById('nombre').value = currentEvaluation.datos_paciente.nombre || '';
+                        document.getElementById('edad').value = currentEvaluation.datos_paciente.edad || '';
+                        
+                        // Set radio button
+                        const sexoRadio = document.querySelector(`input[name="sexo"][value="${currentEvaluation.datos_paciente.sexo}"]`);
+                        if (sexoRadio) {
+                            sexoRadio.checked = true;
+                            updateRadioStyles();
+                        }
+                    }
+                    break;
+                // Add other cases for different modules
+            }
+        }
+
+        // Update radio button styles
+        function updateRadioStyles() {
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => {
+                const label = radio.nextElementSibling;
+                const container = radio.closest('.medical-radio');
+                
+                if (radio.checked) {
+                    container.style.borderColor = 'var(--primary-color)';
+                    container.style.backgroundColor = 'var(--primary-color)';
+                    container.style.color = 'white';
+                } else {
+                    container.style.borderColor = '#e9ecef';
+                    container.style.backgroundColor = 'white';
+                    container.style.color = '#495057';
+                }
+            });
+        }
+
+        // Save patient data
+        async function savePatientsData(formData) {
+            try {
+                showLoading();
+                const updatedEvaluation = await apiCall(`/evaluaciones/${currentEvaluation.id}/datos-paciente`, {
+                    method: 'PUT',
+                    body: JSON.stringify(formData)
+                });
+                
+                currentEvaluation = updatedEvaluation;
+                updateDashboard();
+                showAlert('Datos del paciente guardados correctamente', 'success');
+                
+                // Optionally return to dashboard
+                setTimeout(() => {
+                    showDashboard();
+                }, 1500);
+                
+            } catch (error) {
+                showAlert('Error al guardar los datos del paciente', 'danger');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Form submissions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Patient data form
+            const patientForm = document.getElementById('datos-paciente-form');
+            if (patientForm) {
+                patientForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const formData = {
+                        nombre: document.getElementById('nombre').value.trim(),
+                        sexo: document.querySelector('input[name="sexo"]:checked')?.value,
+                        edad: parseInt(document.getElementById('edad').value)
+                    };
+                    
+                    if (!formData.nombre || !formData.sexo || !formData.edad) {
+                        showAlert('Por favor completa todos los campos obligatorios', 'warning');
+                        return;
+                    }
+                    
+                    if (formData.edad < 0 || formData.edad > 120) {
+                        showAlert('La edad debe estar entre 0 y 120 años', 'warning');
+                        return;
+                    }
+                    
+                    await savePatientsData(formData);
+                });
+            }
+            
+            // Radio button styling
+            const radioButtons = document.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(radio => {
+                radio.addEventListener('change', updateRadioStyles);
+            });
+            
+            // Initialize dashboard
+            updateDashboard();
+        });
+
+        // Test backend connection on load
+        window.addEventListener('load', async function() {
+            try {
+                await apiCall('/');
+                console.log('✅ Backend connected successfully');
+            } catch (error) {
+                console.error('❌ Backend connection failed:', error);
+                showAlert('Advertencia: No se pudo conectar con el servidor. Algunas funciones pueden no estar disponibles.', 'warning');
+            }
+        });
+    </script>
+</body>
 </html>
