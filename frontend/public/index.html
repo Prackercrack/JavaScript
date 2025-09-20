@@ -1186,6 +1186,102 @@
                     await savePatientsData(formData);
                 });
             }
+
+            // Signos vitales form
+            const vitalsForm = document.getElementById('signos-vitales-form');
+            if (vitalsForm) {
+                vitalsForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const sistolica = document.getElementById('presion-sistolica').value;
+                    const diastolica = document.getElementById('presion-diastolica').value;
+                    const saturacion = document.getElementById('saturacion-range').value;
+                    const glucosa = document.getElementById('glucosa').value;
+                    
+                    const formData = {};
+                    if (sistolica) formData.presion_sistolica = parseInt(sistolica);
+                    if (diastolica) formData.presion_diastolica = parseInt(diastolica);
+                    if (saturacion) formData.saturacion_oxigeno = parseInt(saturacion);
+                    if (glucosa) formData.glucosa = parseInt(glucosa);
+                    
+                    if (Object.keys(formData).length === 0) {
+                        showAlert('Por favor ingresa al menos un signo vital', 'warning');
+                        return;
+                    }
+                    
+                    await saveSignosVitales(formData);
+                });
+
+                // Real-time evaluation for pressure
+                const sistolicaInput = document.getElementById('presion-sistolica');
+                const diastolicaInput = document.getElementById('presion-diastolica');
+                const glucosaInput = document.getElementById('glucosa');
+                
+                sistolicaInput?.addEventListener('input', evaluarPresion);
+                diastolicaInput?.addEventListener('input', evaluarPresion);
+                glucosaInput?.addEventListener('input', (e) => evaluarGlucosa(parseInt(e.target.value)));
+            }
+
+            // Estado clinico form
+            const estadoForm = document.getElementById('estado-clinico-form');
+            if (estadoForm) {
+                estadoForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const consciencia = document.querySelector('input[name="consciencia"]:checked')?.value;
+                    const dolencias = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+                                          .map(cb => cb.value);
+                    const observaciones = document.getElementById('observaciones')?.value.trim();
+                    
+                    if (!consciencia) {
+                        showAlert('Por favor selecciona el estado de consciencia', 'warning');
+                        return;
+                    }
+                    
+                    const formData = {
+                        estado_consciencia: consciencia,
+                        dolencias_principales: dolencias,
+                        observaciones: observaciones || undefined
+                    };
+                    
+                    await saveEstadoClinico(formData);
+                });
+            }
+
+            // Historial medico form
+            const historialForm = document.getElementById('historial-medico-form');
+            if (historialForm) {
+                historialForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const esHipertenso = document.querySelector('input[name="hipertenso"]:checked')?.value;
+                    const esDiabetico = document.querySelector('input[name="diabetico"]:checked')?.value;
+                    
+                    const formData = {
+                        es_hipertenso: esHipertenso === 'true' ? true : esHipertenso === 'false' ? false : null,
+                        es_diabetico: esDiabetico === 'true' ? true : esDiabetico === 'false' ? false : null,
+                        medicamentos: medicamentos,
+                        alergias: alergias
+                    };
+                    
+                    await saveHistorialMedico(formData);
+                });
+
+                // Allow adding medications/allergies with Enter key
+                document.getElementById('nuevo-medicamento')?.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        agregarMedicamento();
+                    }
+                });
+                
+                document.getElementById('nueva-alergia')?.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        agregarAlergia();
+                    }
+                });
+            }
             
             // Radio button styling
             const radioButtons = document.querySelectorAll('input[type="radio"]');
