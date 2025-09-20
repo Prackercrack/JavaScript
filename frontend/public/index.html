@@ -1250,6 +1250,294 @@
             actualizarListaAlergias();
         }
 
+        // Mapa Corporal functions
+        let zonaSeleccionada = null;
+        const nombresZonas = {
+            'cabeza': 'Cabeza',
+            'cuello': 'Cuello',
+            'torax': 'Tórax',
+            'brazo_izquierdo': 'Brazo Izquierdo',
+            'brazo_derecho': 'Brazo Derecho',
+            'abdomen': 'Abdomen',
+            'pelvis': 'Pelvis',
+            'pierna_izquierda': 'Pierna Izquierda',
+            'pierna_derecha': 'Pierna Derecha',
+            'pie_izquierdo': 'Pie Izquierdo',
+            'pie_derecho': 'Pie Derecho'
+        };
+
+        function selectBodyPart(parte) {
+            zonaSeleccionada = parte;
+            
+            // Highlight selected part
+            document.querySelectorAll('.body-part').forEach(part => {
+                part.style.backgroundColor = 'transparent';
+            });
+            document.querySelector(`[data-part="${parte}"]`).style.backgroundColor = 'rgba(255, 193, 7, 0.7)';
+            
+            // Show injury form
+            document.getElementById('lesion-form').classList.remove('hidden');
+            document.getElementById('instruccion-mapa').classList.add('hidden');
+            document.getElementById('zona-seleccionada').textContent = nombresZonas[parte];
+            
+            // Reset form
+            document.getElementById('tipo-lesion').value = '';
+            document.getElementById('descripcion-lesion').value = '';
+        }
+
+        async function registrarLesion(lesionData) {
+            try {
+                showLoading();
+                const updatedEvaluation = await apiCall(`/evaluaciones/${currentEvaluation.id}/lesiones`, {
+                    method: 'POST',
+                    body: JSON.stringify(lesionData)
+                });
+                
+                currentEvaluation = updatedEvaluation;
+                updateDashboard();
+                mostrarLesiones();
+                
+                // Highlight injured part
+                const part = document.querySelector(`[data-part="${lesionData.zona_corporal}"]`);
+                if (part) {
+                    part.style.backgroundColor = 'rgba(220, 53, 69, 0.7)';
+                }
+                
+                // Reset form
+                document.getElementById('lesion-form').classList.add('hidden');
+                document.getElementById('instruccion-mapa').classList.remove('hidden');
+                
+                showAlert('Lesión registrada correctamente', 'success');
+                
+            } catch (error) {
+                showAlert('Error al registrar la lesión', 'danger');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function mostrarLesiones() {
+            if (!currentEvaluation?.lesiones) return;
+            
+            const lista = document.getElementById('lista-lesiones');
+            lista.innerHTML = currentEvaluation.lesiones.map((lesion, index) => 
+                `<div class="col-md-6 col-lg-4">
+                    <div class="card border-danger">
+                        <div class="card-body">
+                            <h6 class="card-title text-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                ${nombresZonas[lesion.zona_corporal] || lesion.zona_corporal}
+                            </h6>
+                            <p class="card-text">
+                                <strong>Tipo:</strong> ${lesion.tipo}<br>
+                                ${lesion.descripcion ? `<strong>Descripción:</strong> ${lesion.descripcion}` : ''}
+                            </p>
+                        </div>
+                    </div>
+                </div>`
+            ).join('');
+        }
+
+        // Resumen functions  
+        function generarResumen() {
+            if (!currentEvaluation) return;
+            
+            const reporte = document.getElementById('reporte-contenido');
+            const fecha = new Date(currentEvaluation.fecha_creacion).toLocaleString();
+            
+            let html = `
+                <div class="row">
+                    <div class="col-12">
+                        <div class="text-center mb-4">
+                            <h3>🚑 REPORTE DE PRIMERA INTERVENCIÓN</h3>
+                            <p class="text-muted">Fecha y hora: ${fecha}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Datos del paciente
+            if (currentEvaluation.datos_paciente) {
+                const datos = currentEvaluation.datos_paciente;
+                html += `
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <h5><i class="fas fa-user me-2"></i>Datos del Paciente</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4"><strong>Nombre:</strong> ${datos.nombre}</div>
+                                <div class="col-md-4"><strong>Sexo:</strong> ${datos.sexo}</div>
+                                <div class="col-md-4"><strong>Edad:</strong> ${datos.edad} años</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Signos vitales
+            if (currentEvaluation.signos_vitales && currentEvaluation.signos_vitales.length > 0) {
+                const ultimosSignos = currentEvaluation.signos_vitales[currentEvaluation.signos_vitales.length - 1];
+                html += `
+                    <div class="card mb-3">
+                        <div class="card-header bg-danger text-white">
+                            <h5><i class="fas fa-heartbeat me-2"></i>Signos Vitales</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                ${ultimosSignos.presion_sistolica ? `<div class="col-md-3"><strong>Presión:</strong> ${ultimosSignos.presion_sistolica}/${ultimosSignos.presion_diastolica} mmHg</div>` : ''}
+                                ${ultimosSignos.saturacion_oxigeno ? `<div class="col-md-3"><strong>Saturación:</strong> ${ultimosSignos.saturacion_oxigeno}%</div>` : ''}
+                                ${ultimosSignos.glucosa ? `<div class="col-md-3"><strong>Glucosa:</strong> ${ultimosSignos.glucosa} mg/dL</div>` : ''}
+                                <div class="col-md-3"><strong>Hora:</strong> ${new Date(ultimosSignos.fecha_medicion).toLocaleTimeString()}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Estado clínico
+            if (currentEvaluation.estado_clinico) {
+                const estado = currentEvaluation.estado_clinico;
+                html += `
+                    <div class="card mb-3">
+                        <div class="card-header bg-warning text-dark">
+                            <h5><i class="fas fa-exclamation-triangle me-2"></i>Estado Clínico</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Consciencia:</strong> ${estado.estado_consciencia}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Síntomas:</strong> ${estado.dolencias_principales.join(', ') || 'Ninguno registrado'}
+                                </div>
+                                ${estado.observaciones ? `<div class="col-12 mt-2"><strong>Observaciones:</strong> ${estado.observaciones}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Historial médico
+            if (currentEvaluation.historial_medico) {
+                const historial = currentEvaluation.historial_medico;
+                html += `
+                    <div class="card mb-3">
+                        <div class="card-header bg-secondary text-white">
+                            <h5><i class="fas fa-file-medical me-2"></i>Historial Médico</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <strong>Hipertenso:</strong> ${historial.es_hipertenso === true ? 'Sí' : historial.es_hipertenso === false ? 'No' : 'No especificado'}
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Diabético:</strong> ${historial.es_diabetico === true ? 'Sí' : historial.es_diabetico === false ? 'No' : 'No especificado'}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Medicamentos:</strong> ${historial.medicamentos.join(', ') || 'Ninguno'}
+                                </div>
+                                ${historial.alergias.length > 0 ? `<div class="col-12 mt-2"><strong>Alergias:</strong> ${historial.alergias.join(', ')}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Lesiones
+            if (currentEvaluation.lesiones && currentEvaluation.lesiones.length > 0) {
+                html += `
+                    <div class="card mb-3">
+                        <div class="card-header bg-success text-white">
+                            <h5><i class="fas fa-user-injured me-2"></i>Lesiones y Traumatismos</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                `;
+                
+                currentEvaluation.lesiones.forEach(lesion => {
+                    html += `
+                        <div class="col-md-6 mb-2">
+                            <div class="border-start border-danger border-3 ps-3">
+                                <strong>${nombresZonas[lesion.zona_corporal]}:</strong> ${lesion.tipo}
+                                ${lesion.descripcion ? `<br><small class="text-muted">${lesion.descripcion}</small>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Recomendaciones
+            html += `
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-lightbulb me-2"></i>Recomendaciones para el Centro de Salud</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="mb-0">
+            `;
+            
+            // Generar recomendaciones basadas en los datos
+            if (currentEvaluation.estado_clinico?.estado_consciencia === 'inconsciente') {
+                html += '<li>Paciente inconsciente - Requiere atención inmediata</li>';
+            }
+            if (currentEvaluation.signos_vitales?.some(sv => sv.saturacion_oxigeno < 90)) {
+                html += '<li>Saturación de oxígeno crítica - Administrar oxígeno</li>';
+            }
+            if (currentEvaluation.signos_vitales?.some(sv => sv.glucosa < 70)) {
+                html += '<li>Hipoglucemia detectada - Verificar nivel de glucosa</li>';
+            }
+            if (currentEvaluation.lesiones?.some(l => l.tipo === 'fractura')) {
+                html += '<li>Posibles fracturas - Realizar radiografías</li>';
+            }
+            if (currentEvaluation.historial_medico?.medicamentos?.length > 0) {
+                html += '<li>Paciente con medicación habitual - Verificar interacciones</li>';
+            }
+            
+            html += `
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            reporte.innerHTML = html;
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function exportReport() {
+            const reportContent = document.getElementById('reporte-contenido').innerHTML;
+            const fullReport = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Reporte Médico - ${currentEvaluation.datos_paciente?.nombre || 'Paciente'}</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+                </head>
+                <body class="p-4">
+                    ${reportContent}
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob([fullReport], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `reporte-medico-${Date.now()}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
         function actualizarListaAlergias() {
             const lista = document.getElementById('lista-alergias');
             lista.innerHTML = alergias.map((alergia, index) => 
